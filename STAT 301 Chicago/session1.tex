@@ -1,0 +1,198 @@
+\documentclass[../main]{subfiles}
+\begin{document}
+\chapter{STAT 301 Chicago University (I watched its recording)}
+\section{Introduction}
+\subsection{Topics of the Course}
+\begin{enumerate}
+    \item Statistical Models: $(P_\theta:\theta\in\Theta)$, a parametrized model. We have $n$ data points \[
+    X_1,\dots, X_n \overset{iid}{\sim}P_\theta
+    \]
+    \begin{enumerate}
+        \item Sufficiency and Exponential Family. \begin{enumerate}
+            \item Factorization
+            \item Minimal Sufficiency: is it possible to keep information while compressing the data.
+            \item Ancillary Statistic
+            \item Completeness
+            \item Rao-Blackwell Theorem: a consequence of sufficiency. If you use an estimator not based on a sufficient statistic, it can always be improved.
+        \end{enumerate}
+    \end{enumerate}
+
+     \item Decision Theory: Compare the performance of different estimators. \begin{enumerate}
+            \item Loss function: $l(\hat\theta, \theta)$, the distance between the estimated parameter and the true parameter. It is itself a random variable.
+            \item Risk: $\mathbb{E}l(\hat\theta,\theta)$
+            \item Bayes and Minimax Optimality
+            \item Admissibility
+            \item James-Stein Estimator: considered the most interesting topic in this course. Application in optimal adaptive non-parametric estimators.
+            \item Neyman-Pearson Lemma
+            \item Minimax Lower Bound: used to argue that estimatotion error is at least something: Le Cam two-point method. Estimation is always going to be harder than testing - a lower bound for the testing problem implies a lower bound for the estimation problem.
+        \end{enumerate}
+    
+    \item Estimation under Constraints \begin{enumerate}
+            \item Unbiasedness assumption: UMVUE, Lehmann-Scheffe
+            \item Invariance: location family, Pitman Estimator
+        \end{enumerate}
+    \item Likelihood and Asymptotics
+    \begin{enumerate}
+        \item Consistency of MLE
+        \item Fisher info and score.
+        \item LAN and DQM
+        \item Cramer Rao Lower bound: (People use this to justify asymptotic optimality of MLE but it's not true?)
+        \item Hodges estimator
+        \item Convolution Theorem and Local Asymptotic Minimaxity
+        \item Bernstein-von Mises theorem
+    \end{enumerate}
+\end{enumerate}
+\subsection{Recommended Textbooks}
+\begin{enumerate}
+    \item E. Lehmann and G. Casella, \textit{Theory of Point Estimation}: Covers section 1, 2 and part of section 3.
+    \item E. Lehmann and J. Romano, \textit{Testing Statistical Hypotheses}: Will only use some pages.
+    \item I. Johnstone, \textit{Gaussian Sequence Model}: Very important and relevant to current research.
+    \item A. van der Vaart Asymptotic Statistics: the book the instructor uses everyday in his research - should read very carefully every page of it.
+\end{enumerate}
+
+\section{Statistical Model/Experiment}
+\begin{gbox}{Statistical Model/Experiment}
+    A statistical model/experiment is a collection of probability distributions \[
+    P_\theta: \theta\in \Theta
+    \]
+    Also we have data/observations \[
+    X_1,\dots,X_n\overset{i.i.d.}{\sim}P_\theta
+    \]
+    We usually assume i.i.d. observations.
+\end{gbox}
+\begin{gbox}{Statistic}
+    A statistic or estimator is a function of data \[
+    T = T(X_1,\dots,X_n)
+    \]
+    We should think of statistic as a summary of the data, or a way to compress the data.
+\end{gbox}
+A natural requirement is that we don't want to throw away some of the data, e.g. the statistic only uses the first observation. The idea of sufficiency gives a rigorous way to characterize no-information-loss.
+
+\begin{gbox}{Sufficient Statistic}
+ $T$ is sufficient iff and the conditional distribution of $X|T$ does not depend on $\theta$.
+        \begin{itemize}
+            \item Why is this a good definition and how do we interpret it?
+            \item Image that we have two statisticians Alice and Bob. We give Alice the raw data $X_1,\dots,X_n$ but we give Bob a summary/function of the data $T=T(X_1,\dots,X_n)$. Now who has more information? Well, the information Alice has is not less than the information Bob has. However, if $T$ is sufficient, then Bob has no less information.
+            \item Bob's strategy: sample $\Tilde{X_1},\dots,\Tilde{X_n}$ from the conditional distribution $X|T$. The marginal joint distribution of the new data $(\Tilde{X_1},\dots,\Tilde{X_n})$ is the same as $(X_1,\dots,X_n)$.
+        \end{itemize}
+\end{gbox}
+
+  \begin{pbox}{Gaussian Example}
+            \[
+            X_1,\dots,X_n \overset{i.i.d.}{\sim} N(\theta,1), \quad T(X)=\bar X = \frac{1}{n}\sum_{i=1}^n X_i
+            \] is sufficient.\\
+            \[
+            \left(\begin{array}{c}
+                 X_1 \\
+                  \vdots\\
+                  X_n
+            \end{array}\right) \vline \bar X \sim N \left(\begin{array}{c}
+                 \bar X  \\
+                 \vdots\\
+                 \bar X
+            \end{array}\right), I_n - \frac{1}{n}1_n 1_n^T)
+            \]
+            \[
+            I_n - \frac{1}{n}1_n1_n^T = \begin{bmatrix}
+                1-\frac{1}{n} & -\frac{1}{n} \\
+                -\frac{1}{n} & 1-\frac{1}{n}\\
+                 & & \ddots\\
+                 & & & 1-\frac{1}{n}
+            \end{bmatrix}
+            \]
+            Note that to see $\bE[X_1|\bar X] = \bar X$, write \begin{align*}
+                \bE(\bar X|\bar X) = \bar X \quad \bar X = \frac{1}{n}\sum_{i=1}^n X_i. 
+            \end{align*}
+            By symmetry, the conditional expectation of $X_i$ given $\bar X$ are all the same, and their average is equal to $\bar X$, so they are all equal to $\bar X$. \\
+            The covariance matrix is related to Schur formula.\\
+            Bob can sample \[
+            \left(\begin{array}{c}
+                 \Tilde X  \\
+                 \vdots\\
+                 \Tilde X
+            \end{array}\right)\sim N \left(\begin{array}{c}
+                 \bar X  \\
+                 \vdots\\
+                 \bar X
+            \end{array}\right), I_n - \frac{1}{n}1_n 1_n^T)
+            \] which has the same distribution as $\left(\begin{array}{c}
+                 X_1 \\
+                  \vdots\\
+                  X_n
+            \end{array}\right)$. We can check manually this by seeing that \[
+            \bE \Tilde{X_1} = \bE[\bE[\Tilde{X_1}|\bar X]] = \bE \Bar{X} = \theta
+            \]
+            For the second moment, note that it's equal to mean squared plus variance:
+            \[
+            \bE[\Tilde{X_1}^2] = \bE[\bE[\Tilde{X_1}^2|\bar X]] = \bE[1-\frac{1}{n}+\Bar{X}^2] = 1-\frac{1}{n}+\frac{1}{n}+\theta^2 = 1+\theta^2
+            \]
+            \[
+            Var(\Tilde{X}) = \bE \Tilde{X_1}^2 - (\bE\Tilde{X}_1)^2=1+\theta^2-\theta^2 =1
+            \]
+            We next compute the cross moment $\Cov(X,Y) = \bE[XY] - \bE[X]\bE[Y]$:
+            \[
+            \bE[\Tilde{X_1}\Tilde{X_2}] = \bE[\bE[\Tilde{X_1}\Tilde{X_2}|\bar X]] = \bE(-\frac{1}{n} + \bar{X}^2) = \bE(-\frac{1}{n}+\frac{1}{n}+\theta^2) = \theta^2
+            \]
+            Therefore, \[
+            \Cov(\Tilde{X_1},\Tilde{X_2}) = \theta^2 - \theta^2 =0
+            \]
+            Therefore, we see that $\tilde{X}$ follows the same distribution as $X$. (Mean and Covariance are all we need to characterize Gaussian.)
+        \end{pbox}
+
+\begin{pbox}{Bernoulli Example}
+    \[
+    X_1,\dots,X_n \overset{i.i.d.}{\sim}Bernoulli(\theta), \quad T(X) = \sum_{i=1}^n X_i
+    \] is sufficient.
+    We consider the following quantity.
+    \begin{align*}
+        P(X=x|T=t) &= \frac{P(X=x, T=t)}{P(T=t)}
+    \end{align*}
+    
+    \begin{align*}
+        P(X=x, T=t) &= \begin{cases}
+            P(X=x) \quad \sum_{i=1}^n X_i = t\\
+            0 \quad \sum X_i \neq t
+        \end{cases}\\
+        &= 1_{\sum_{i=1}^n X_i = t} P(X=x)\\
+        &= 1_{\sum X_i = t}\prod_{i=1}^n \theta^{x_i}(1-\theta)^{1-x_i}\\
+        &= 1_{\sum X_i = t}\theta^{t}(1-\theta)^{n-t}
+    \end{align*}
+    
+    \begin{align*}
+        P(T=t) &= \binom{n}{t}\theta^T (1-\theta)^{n-t}
+    \end{align*}
+    Therefore, \[
+    P(X=x|T=t) = 1_{\sum X_i =t}\frac{1}{\binom{n}{t}}
+    \] which does not depend on $\theta$.
+\end{pbox}
+
+
+\begin{pbox}{Arbitrary Distribution Example}
+    Consider observations from an arbitrary probability distribution and the \textit{order statistic} \[
+    X_1,\quad, X_n \overset{i.i.d.}{\sim} P_\theta, \quad T=(X_{(1)},\dots, X_{(n)}),
+    \] \[
+    X_{(1)}\leq X_{(2)} \leq \dots \leq X_{(n)}
+    \]
+    Well this is a function of the data. Some information is lost since if we are given the order statistic, we cannot get back to the original data. The question is: even if we lose information, do we lose information relevant to $\theta$? The answer is no and we can show that the order statistic is always \textbf{sufficient}.\\
+    The verification is very easy. All we need to do is to consider \[
+    X_1, \dots, X_n | X_(1), X_{(2)},\dots, X_{(n)}
+    \]
+    Given the order statistic, $(X_1, \dots, X_n)$ has $n!$ possibilities since they must be a permutation of the order statistic and by symmetry, each permutation has equal probability. Therefore, $X_1, \dots, X_n | X_(1), X_{(2)},\dots, X_{(n)}$ is a uniform distribution over all the $n!$ permutations. If Bob is given the order statistic, he can just shuffle the order statistic and get $\tilde{X}$ that has the same distribution as the raw data. \\
+    If the data are not independently sampled, the order statistic is no longer sufficient.
+\end{pbox}
+
+\begin{pbox}{Uniform Example}
+    Consider observations from a uniform distribution on the interval $(0,\theta)$: \[
+    X_1, \dots, X_n \overset{i.i.d.}{\sim} Uniform (0,\theta), \quad T(X_1,\dots,X_n) = \max_{1\leq i\leq n}X_i = X_{(n)}
+    \] is actually sufficient.\\
+    We can argue that by consider the order statistic, and note that \[
+    X_{(1)},\dots, X_{(n-1)} | X_{(n)}=t
+    \] is an order statistic from $n-1$ i.i.d. samples from $Uniform(0,t)$.\\
+    Bob can sample the remaining $n-1$ data from Uniform distribution on $(0,t)$. 
+\end{pbox}
+Discussion question: Should we always use sufficient statistic and throw away the data? 
+\begin{itemize}
+    \item Infomration-Theoretic perspective: Yes
+    \item Computation perspective: No, you need to sampling artificial data from $X|T$ and sampling can be NP hard. (Montanari 2015, Bresler, Gramamik and Shah 2014)
+\end{itemize}
+\end{document}

@@ -1,0 +1,208 @@
+\documentclass[../main]{subfiles}
+\begin{document}
+\section{Bayes' and Minimax Estimator of Gaussian Distribution}
+In last session, we talked about decision theory where we have data $X\sim P_\theta$ and parameter space $(P_\theta: \theta \in \Theta)$. We have a loss function to quantify the error of an estimator: $L(\hat \theta, \theta)$ and the risk function: 
+\[
+R(\hat \theta, \theta) = \mathbb{E}_\theta L(\hat \theta,\theta) = \int L(\hat \theta(x),\theta)\dd P_\theta (x)
+\]
+\begin{pbox}{Normal Distribution Example}
+    Consider $X_1,\dots, X_n \overset{iid}{\sim} N(\mu, \sigma^2), \quad \mu \in \mathbb{R}$ with loss function $(\hat \mu - \mu)^2.$
+    \begin{itemize}
+        \item Question: Is $\bar X$ minimax?
+        \item Well $R(\bar X, \mu) = \mathbb{E}_\theta(\bar X - \mu)^2 = \frac{\sigma^2}{n}$.
+        \item Let's first ask: Is $\bar X$ Bayes? Consider $\pi = N(0, \iota^2)$.
+        \[
+        \pi(\mu |X) \propto \pi(\mu) \prod_{i=1}^n p(X_i|\mu)\propto e^{-\frac{\mu^2}{2\iota^2} - \frac{1}{2}\sum_{i=1}^n \frac{(X_i-\mu)^2}{\sigma^2}}
+        \]
+        Define 
+        \[
+        f(\mu) = \frac{\mu^2}{\iota^2} + \sum_i \frac{(X_i - \mu)^2}{\sigma^2}
+        \]
+        \[
+        f'(\mu) = \frac{2\mu}{\iota^2} + \frac{1}{\sigma^2} \sum_i 2(\mu - X_i) = 0
+        \]
+        \[
+        \iff \frac{\mu}{\iota^2} + n \frac{\mu}{\sigma^2} = \frac{1}{\sigma^2} \sum X_i
+        \]
+        \item This implies that our Bayes estimator is
+        \[
+        \mathbb{E}[\mu|X] = \frac{\frac{1}{\sigma^2}\sum X_i}{\frac{1}{\iota^2}+\frac{n}{\sigma^2}} = \frac{\frac{n}{\sigma^2}}{\frac{1}{\iota^2} + \frac{n}{\sigma^2}} \bar X 
+        \]
+        \item Observe that no matter what $\iota$ we choose, $\mathbb{E}[\mu|X]$ is not equal to $\bar X$; therefore, $\bar X$ is never a Bayes estimator. 
+        \item Let's look at the the risk:
+        \begin{align*}
+            R(\hat \mu, \mu) &= \Var(\hat \mu) + (\mathbb{E}[\hat \mu] - \mu^2)\\
+            &= \left(\frac{\frac{n}{\sigma^2}}{\frac{1}{\iota^2} + \frac{n}{\sigma^2}}\right)^2 \frac{\sigma^2}{n} + \left(\frac{\frac{1}{\iota^2}}{\frac{1}{\iota^2} + \frac{n}{\sigma^2}}\right)^2 \mu^2
+        \end{align*}
+        \item To find the average risk, we integrate the risk:
+        \[
+        \int R(\hat \mu,\mu)\pi(\mu)\dd \mu =\left(\frac{\frac{n}{\sigma^2}}{\frac{1}{\iota^2} + \frac{n}{\sigma^2}}\right)^2 \frac{\sigma^2}{n}+ \left(\frac{\frac{1}{\iota^2}}{\frac{1}{\iota^2} + \frac{n}{\sigma^2}}\right)^2 \iota^2 = \frac{1}{\frac{1}{\iota^2}+\frac{n}{\sigma^2}}
+        \]
+        \item To prove $\bar X$ is minimax, Note that that $\sup_{\mu \in \mathbb{R}} R(\bar X, \mu) = \frac{\sigma^2}{n}$.
+        \item 
+        \begin{align*}
+        \forall \hat \mu, \sup_{\mu\in \mathbb{R}}R(\hat \mu, \mu) &\geq \int R(\hat \mu, \mu) \pi(\mu) \dd \mu\\
+        &\geq \inf_{\hat \mu} \int R(\hat \mu, \mu) \pi(\mu) \dd \mu\\
+        &= \frac{1}{\frac{1}{\iota^2}+\frac{n}{\sigma^2}}
+        \end{align*}
+        \item Letting $\iota^2 \to \infty$ on both sides, we get that 
+        \[
+        \lim_{\iota^2 \to \infty} \sup_{\mu\in\mathbb{R}}R(\hat \mu, \mu) =\sup_{\mu\in\mathbb{R}} R(\hat\mu,\mu)\geq \lim_{\iota^2\to \infty} \frac{1}{\frac{1}{\iota^2}+\frac{n}{\sigma^2}}
+        \]
+        Therefore
+        \[
+        \sup_{\mu\in\mathbb{R}} R(\hat\mu,\mu)\geq \frac{\sigma^2}{n} = R(\bar X, \mu)
+        \]
+    \end{itemize}
+\end{pbox}
+The idea of the above example leads to the following theorem: 
+\begin{bbox}{Theorem}
+    If there exists a sequence of prior distributions $\{\pi_m\}$ such that
+    \[
+    \sup_{\theta \in \Theta} R(\hat \theta, \theta) = \lim_{m\to\infty} \inf_{\hat \theta} \int R(\hat \theta, \theta) \pi_m (\theta) \dd \theta
+    \]
+    then $\hat \theta$ is minimax.
+    \begin{proof}
+        The idea is exactly the same as the above argument.
+    \end{proof}
+\end{bbox}
+Let's show that $\sup_{\theta \in \Theta} R(\hat \theta, \theta) = \sup_{\pi} \int R(\hat\theta,\theta)\pi(\theta)\dd \theta$.
+First of all, 
+\[\sup_{\theta \in \Theta} R(\hat \theta, \theta) \geq \sup_{\pi} \int R(\hat\theta,\theta)\pi(\theta)\dd \theta
+\]
+because 
+\[\sup_{\theta \in \Theta} R(\hat \theta, \theta) \geq \int R(\hat\theta,\theta)\pi(\theta)\dd \theta
+\]
+for any $\pi$.
+For the other direction, we can choose $\pi$ as a point mass (that's what I thought): 
+\[
+\sup_{\pi: \delta_\theta}
+\]
+So the reverse of the above theorem is roughly true.
+
+\section{Admissibility}
+\begin{gbox}{Inadmissibility}
+    Indamissibility means "useless." $\hat\theta$ is inadmissible if $\exists \tilde \theta$ such that 
+    \begin{enumerate}
+        \item \[
+        R(\tilde \theta,\theta) \leq R(\hat \theta, \theta), \quad \forall \theta\in \Theta.
+        \]
+        \item $R(\tilde\theta,\theta_0) < R(\hat \theta, \theta_0)$ for some $\theta_0$.
+    \end{enumerate}
+\end{gbox}
+Our next goal is to characterize admissibility.
+\begin{bbox}{Theorem: Bayes Estimators are Admissible}
+    If $\hat \theta$ is Bayes, then it is admissible.
+    \begin{proof}
+        Suppose $\hat\theta$ is inadmissible, then $\exists \tilde\theta$ such that 
+        \begin{enumerate}
+            \item \[
+            R(\tilde \theta,\theta) \leq R(\hat \theta, \theta) \quad \forall \theta \in \Theta.
+            \]
+            \item \[
+            R(\tilde \theta, \theta_0) < R(\hat \theta, \theta_0)
+            \] for some $\theta_0 \in \Theta$.
+        \end{enumerate}
+        Then (assuming the risk function is continuous!) there exists an open set $\Theta_0 \ni \theta_0$ and $\epsilon > 0$ such that 
+        \[
+        R(\tilde \theta, \theta) < R(\hat \theta, \theta) - \epsilon
+        \] for all $\theta \in \Theta_0$.
+        \newline
+        Then 
+        \[
+        \int R(\tilde \theta, \theta) \pi(\theta)\dd \theta = \int_{\Theta_0} R(\tilde \theta, \theta)\pi(\theta)\dd \theta + \int_{\Theta_0^C} R(\tilde \theta, \theta) \pi(\theta) \dd \theta
+        \]
+        which is 
+        \[
+        < \int_{\Theta_0} R(\hat\theta,\theta)\pi(\theta)\dd\theta + \int_{\Theta_0^C} R(\hat\theta, \theta) \pi(\theta)\dd \theta = \int R(\hat \theta, \theta) \pi(\theta)\dd \theta.
+        \]
+        (Assuming that the prior distribution $\pi$ is everywhere positive on $\Theta_0$! We have 2 implicit assumptions for this theorem and this is the second one.)
+        \newline
+        This implies that $\hat \theta$ is not Bayes which is a contraction.
+    \end{proof}
+\end{bbox}
+Some remark: Nowadays, statisticians are less interested about admissibility.
+\begin{itemize}
+    \item One natural question we can ask is whether admissible estimators are Bayes. The answer is almost.
+\end{itemize}
+
+\begin{bbox}{{Theorem: Brown, 1986}}
+    $\hat \theta$ is admissible, then there exists a sequence of priors $\{\pi_m\}$ such that 
+    \[
+        \hat \theta_{\pi_m} \to \hat \theta
+    \]
+    We stated the theorem without stating some minor assumptions.
+\end{bbox}
+
+\begin{pbox}{Gaussian Example}
+    Let $X_i \overset{iid}{\sim} N(\theta, \sigma^2)$. $\theta \in \mathbb R$. Consider the mean square error.
+    \newline
+    Question: Is $\bar X$ admissible? 
+    \begin{itemize}
+        \item The answer: Yes. (Wald 1939, unfortunately the proof was wrong) 
+    \end{itemize}
+    \begin{proof}
+        This Colin Blyth's method (which became his PhD thesis).
+        \begin{enumerate}
+            \item Suppose by contradiction that $\hat \theta = \bar X$ is inadmissible. Then there exists $\tilde \theta$ such that 
+            \begin{enumerate}
+                \item \[
+                R(\tilde \theta, \theta) \leq \frac{1}{n}, \forall \theta \in \mathbb R
+                \]
+                \item 
+                \[
+                R(\tilde \theta, \theta_0) < \frac{1}{n}, \exists \theta_0 \in \mathbb R
+                \]
+            \end{enumerate}
+            \item Then there exists $a<b$, $\epsilon > 0$ such that 
+            \[
+            \theta_0 \in (a,b) \quad \text{and} \quad R(\tilde \theta,\theta) < \frac{1}{n} -\epsilon, \forall\theta\in(a,b).
+            \]
+            \item Consider $\pi_m = N(0,m)$.
+            \[
+            \int R(\hat\theta_{\pi_m}, \pi(\theta)\dd \theta = \frac{1}{n+\frac{1}{m}}.
+            \]
+            \item 
+            \[
+            \frac{1}{n} - \int R(\hat\theta_{\pi_m}, \pi(\theta)\dd \theta = \frac{1}{n} \frac{\frac{1}{m}}{n+\frac{1}{m}} \approx \frac{1}{m}
+            \]
+            \item 
+            \[
+            \frac{1}{n} - \int R(\tilde \theta, \theta)\pi_m(\theta)\dd \theta = \int_{(a,b)}\left(\frac{1}{n} - R(\tilde \theta, \theta)\right) \pi_m(\theta)\dd \theta + \int_{(a,b)^C}\left(\frac{1}{n} - R(\tilde \theta, \theta)\right) \pi_m(\theta)\dd \theta
+            \]
+            \item This is lower bounded by $\epsilon \int_{(a,b)} \pi_m(\theta)\dd \theta = \epsilon P(a<N(0,m)<b)$, which is equal to 
+            \[
+            \epsilon \int_{\frac{a}{\sqrt{m}}}^{\frac{b}{\sqrt{m}}} \frac{1}{\sqrt{2\pi}}e^{-\frac{x^2}{2}}\dd x
+            \]
+            which goes to $0$ like $\frac{1}{\sqrt{m}}$ (since the interval for integration is very short so the integral can be approximated by the length of interval times the function value), which is slower than $\frac{1}{m}$.
+            \item Then there exists $m$ sufficiently large such that \[
+            \frac{1}{n} - \int R(\tilde \theta,\theta)\pi_m(\theta)\dd \theta > \frac{1}{n} - \int R(\hat \theta_{\pi_m},\theta)\pi_m(\theta)\dd \theta.
+            \]
+            which contradicts the assumption that $\hat\theta_{\pi_m}$ are Bayesian. Therefore $\bar X$ must be admissible.
+        \end{enumerate}
+    \end{proof}
+\end{pbox}
+\begin{pbox}{Multivariate Gaussian Example}
+    Let $X_1,\dots, X_n \overset{iid}{\sim} N(\theta, I_2)$, $\theta \in \mathbb R^2$. Consider the mean square error $\|\hat \theta - \theta\|^2$.
+    \newline
+    Question: is $\bar X$ admissible?
+    \begin{itemize}
+        \item If we try Colin's method, we'll see that the orders are the same so it doesn't work.
+        \item Well the answer is still yes and it's proved by Stein. ("If you haven't heard of this name, it's the biggest mistake you made..." Uh I don't know what to say)
+    \end{itemize}
+    Question: Is $\bar X$ admissible for three-dimensional case?
+    \begin{itemize}
+        \item Stein was disappointed that he could not prove it but he discovered soon the James-Stein estimator.
+        \[
+        \hat \theta_{JS} = \left(1-\frac{}{n\|\bar X\|^2}\right)\bar X
+        \]
+        We will prove later that 
+        \[
+        \mathbb{E}_\theta \|\hat \theta_{JS} - \theta\|^2 < \mathbb E_{\theta} \|\bar X-\theta\|^2
+        \] for all $\theta \in \mathbb{R}^p$ for $p\geq 3$. 
+        \item Actually James-Stein estimator is not admissible either.
+        \item Brown 1971 gave an intuitive explanation of why this is true. It's analogous to why 3-dimensional random walk is non-recurrent.
+    \end{itemize}
+\end{pbox}
+
+\end{document}

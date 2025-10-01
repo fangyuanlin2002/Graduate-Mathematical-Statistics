@@ -1,0 +1,105 @@
+\documentclass[../main]{subfiles}
+\begin{document}
+\chapter{Lecture 1 Week 1 Wednesday}
+\section{Introduction}
+The textbooks are
+\begin{itemize}
+    \item Theory of Point Estimation, Lehman \& Casella
+    \item Testing Statistical Hypotheses, Lehman \& Romano.
+\end{itemize}
+The course follows the following setup: Let $\Theta$ be an arbitrary set, and let $\{P_\theta: \theta \in \Theta\}$ be a collection of probability measures on a sample space $\mathcal X$. We assume that there is a $\sigma$-finite measure $\mu$ such that $P_\theta$ has a probability density function 
+\[
+f_\theta (x) = \frac{\dd P_\theta}{\dd \mu} (x)
+\] with respect to $\mu$. 
+\begin{remark}
+    $\mu$ is usually the counting measure or the Lebesgue measure and it ensures that all of the $P_\theta$ have densities. I think this is pure-math jargon so we shouldn't worry about this detail.
+\end{remark}
+\begin{pbox}{Example 1}
+    $\mathcal X$ is a discrete space, $P_\theta$ is a probability mass function on $\mathcal X$ and $\mu$ is the counting measure. e.g. 
+    \[
+    \mathcal X = \{0,1,\dots,n\}, \quad P_\theta(x) = \binom{n}{x}\frac{1}{2^n}.
+    \]
+\end{pbox}
+\begin{pbox}{Example 2}
+    $\mathcal X \subset \mathbb R^d$, $p_\theta$ is a probability density function, and $\mu$ is the Lebesgue measure on $\mathbb R^d$. e.g. $\mathcal X = \mathbb R$, $p_\theta(x) = \frac{1}{\sqrt{2\pi}}e^{-\frac{(x-\theta)^2}{2}}$
+\end{pbox}
+\section{Inference Problem}
+The inference problem is when we observe a random vector $X\in \mathbb R^d$ from $P_\theta$ where $\theta \in \Theta$ is unknown. Let $g:\Theta \to \mathbb R$ be a function from the parameter space to real numbers. Our gaol is to infer $g(\theta)$.
+\begin{itemize}
+    \item We denote an estimator for $g(\theta)$  by $\delta(X)$, which is a measurable function of $X$. 
+    \item Let $L:\mathbb R^2 \to \mathbb R$ be a loss function. Then $L(\delta(X), g(\theta))$ is the loss in estimating $g(\theta)$ by $\delta(X)$. This is a random variable, so we can take its expectation: Let $R(\delta, \theta) = \mathbb E_{X\sim P_\theta} L(\delta(X), g(\theta))$ be the risk of the estimator $\delta$ for estimating $g(\theta)$.
+    \item Ourgoal is to find $\delta(\cdot)$ such that $R(\delta, \theta)$ is "minimized."
+\end{itemize}
+
+\begin{pbox}{Example}
+    Let $X_1,X_2,\dots, X_n$ be iid $N(\theta, 1)$ rv. Estimate $g(\theta)= \theta$ with respect to the squared error loss. Let $X=(X_1,\dots, X_n)$.
+    \[
+    P_\theta(X_1,\dots,X_n) = \left(\frac{1}{\sqrt{2\pi}}\right)^n e^{-\sum_{i=1}^n (X_i-\theta)^2/2}
+    \]
+    For any estimator $\delta(\cdot)$. $L(\delta(x),\theta) = (\delta(x)-\theta)^2$. $R(\delta,\theta) = \mathbb E[(\delta(x)-\theta)^2]$. Let $\delta_1(X) = \bar X$, $\delta_2(X) = 0$. $\delta_3(X) = -\bar X$. $\delta_4(X) = \frac{X_1+3X_2}{4}$...
+    \begin{itemize}
+        \item $R(\delta_1(X),\theta) = \mathbb E[(\bar X-\theta)^2] = \frac{1}{n}$. 
+        \item $R(\delta_2,\theta) = \mathbb E[\theta^2] = \theta^2$
+        \item Note that $|\theta| < \frac{1}{\sqrt{n}}$, $\delta_2$ is better. Otherwise, $\delta_1$ is better.
+    \end{itemize}
+\end{pbox}
+Here are some ways to compare estimators:
+\begin{enumerate}
+    \item Restricting the class of estimators: e.g. only allow unbiased estimators, i.e. $\mathbb E \delta(X) = \theta$.
+    \item Compare the minimax risk: 
+    \[
+    \sup_{\theta \in \Theta} R(\theta, \delta_1) = \frac{1}{n}, \quad  \sup_{\theta \in \Theta} R(\theta,\delta_2) = \infty
+    \]
+    \item Average Risk: This is also called Bayes' risk since we need a prior on $\Theta$. Let $\theta$ have a distribution $\pi$ on $\Theta$. Then the average risk of $\delta$ is 
+    \[
+    r(\delta, \theta) = \int_{\Theta} R(\delta, \theta) \pi(\dd \theta)
+    \]
+\end{enumerate}
+\begin{pbox}{Example}
+    In the $N(\theta, 1)$ example. Suppose $\pi$ is the normal $N(\mu, \tau^2)$ distribution. Then $r(\delta_1, \theta) = \frac{1}{n}$. $r(\delta_2,\theta) = \mu^2 + \tau^2$. In this case, the best estimator is 
+    \[
+    \delta_3(X) = \frac{\mu+n\tau^2 \bar X}{1+n\tau^2}
+    \]
+    Note that 
+    \[
+    r(\delta_3, \theta) \begin{cases}
+        = \frac{\tau^2}{1+n\tau^2} \le \frac{\tau^2}{n\tau^2} =\frac{1}{n}\\
+        =\frac{\tau^2}{1+n\tau^2} \le \tau^2 \le \mu^2 + \tau^2
+    \end{cases}
+    \]
+\end{pbox}
+\section{Sufficient Statistics}
+\begin{gbox}{Statistic}
+    A statistic $T$ is a function of the data $\vec X$. 
+\end{gbox}
+
+\begin{gbox}{Sufficient Statistic}
+    Let $X\sim P_\theta$ for some $\theta \in \Theta$. A statistic $T(\cdot)$ is sufficient if the conditional distribution of $X$ given $T(X)$ does not depend on $\theta$.
+\end{gbox}
+
+\begin{pbox}{Example}
+    $X_1,\dots, X_n \overset{iid}{\sim} N(\theta, 1)$. $X_{n+1},\dots, X_{2n}\overset{iid}{\sim}$ N(0,1).
+    Then $(X_1,\dots, X_n)$ is a sufficient for $\theta$.
+    \newline
+    For the proof, we can use the result that if $\mathbb Ef(X) = \mathbb E f(Y)$ for all $f$ that are continuous and bounded, then $X\overset{d}{=}Y$.
+\end{pbox}
+
+\begin{pbox}{Binomial Example}
+    $X_1,\dots, X_n \overset{iid}{\sim} Bin(1,\theta)$, $\theta \in (0,1)=\Theta$. 
+    \[
+    P(X_1 = 1) = \theta, \quad P(X_1=0)=1-\theta.
+    \]
+    \[
+    P(X_1 = x_1,\dots, X_n = x_n ) = \prod_{i=1}^n \theta^{x_i} (1-\theta)^{1-x_i} =\theta^{\sum_{i=1}^n x_i} (1-\theta)^{n-\sum_{i=1}^n x_i}.
+    \]
+    We claim that $T(X) = \sum_{i=1}^n X_i$ is sufficient for $\theta$. 
+    \begin{align*}
+        &P(X_1 = x_1,\dots, X_n = x_n|T(X)=t)\\
+        &=P(X_1 = x_1,\dots, X_n = x_n, T(X)=t) / P(T(X)=t)\\
+        &= P(X_1 = x_n,\dots, X_n = x_n) \mathbf{1}_{T(X)=t} / \left(\binom{n}{t}\theta^t (1-\theta)^{n-t}\right)\\
+        &= \frac{\mathbf{1}_{T(X)=t}}{\binom{n}{t}}
+    \end{align*}
+    which does not depend on $\theta$.
+\end{pbox}
+
+\end{document}

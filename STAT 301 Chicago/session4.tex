@@ -1,0 +1,309 @@
+\documentclass[../main]{subfiles}
+\begin{document}
+
+\section{Decision Theory}
+Today we are going to start a new topic: decision theory! 
+\begin{itemize}
+    \item Abraham Wald from Columbia established this theory. As we know, he unfortunately died in a plane crash.
+\end{itemize}
+Suppose we have the family $(P_\theta: \theta\in \Theta)$ and we have data $X_1,\dots,X_n \overset{iid}{\sim} P_\theta$. Suppose we want to estimate $\theta$ with $\hat \theta = \hat\theta(X_1,\dots, X_n)$. Suppose we also have a loss function $L(\hat \theta, \theta)$, e.g. $\|\hat \theta - \theta\|^2$.
+\begin{itemize}
+    \item Note that $L(\hat\theta,\theta)$ is a randomly variable. We can get rid of the randomness by taking expectation: 
+    \[
+    \mathbb{E}_\theta L(\hat\theta,\theta) = \int L(\hat\theta(x),\theta) p_\theta(x)\dd x
+    \]
+    This is called the \textit{risk function} and we denote it with $R(\hat\theta,\theta)$.
+\end{itemize}
+
+\subsection{Rao-Blackwell Theorem}
+\begin{bbox}{Theorem: Rao-Blackwell}
+    Assume $L(\hat \theta, \theta)$ is convex in $\hat \theta$, for any $\hat \theta$ and any sufficient statistic $T$, defined 
+    \[
+    \tilde{\theta} = \mathbb{E}
+_\theta (\hat \theta |T)    
+    \]
+    Then 
+    \[
+    R(\tilde{\theta}, \theta) \leq R (\hat \theta, \theta)
+    \]
+    \begin{itemize}
+        \item Unless your estimator is already a function of the sufficient statistic $T$, this will be a strict inequality.
+    \end{itemize}
+    \begin{proof}
+        \begin{enumerate}
+            \item 
+            \begin{align*}
+            L(\tilde{\theta}, \theta) &= L(\mathbb{E}_\theta(\hat\theta | T), \theta)\\
+            &\leq \mathbb{E}_\theta [L(\hat \theta, \theta)|T]
+            \end{align*}
+            by Jensen's inequality and the convexity of the loss function $L$.
+            \item Finally, the proof is done by taking expectation of both sides.
+        \end{enumerate}
+    \end{proof}
+    \begin{itemize}
+        \item Taking conditional expectation is called Rao-Blackwellization.
+        \item Note that $T$ is required to be sufficient since otherwise, we are not able to compute the conditional expectation as it depends on $\theta$.
+    \end{itemize}
+\end{bbox}
+\section{Bayes Estimator and Minimax Estimator}
+\begin{pbox}{Comparing Two Estimators}
+    Suppose we have two estimators $\hat \theta$ and $\tilde{\theta}$. Let \[
+    r_1 (\theta) = R(\hat \theta, \theta) \quad r_2(\theta) = R(\tilde{\theta},\theta)
+    \]
+    \begin{itemize}
+        \item However, we do not know the true location of $\theta$. So how can we compare two estimators?
+        \item One idea is to compute the \textbf{average risk}: 
+        \[
+        \int R(\hat\theta, \theta) \pi(\theta) \dd \theta.
+        \]
+        Note that we need an piror distribution on $\theta$.
+        \item Another idea is to compute the \textbf{maximum risk}:
+        \[
+        \sup_{\theta \in \Theta} R(\hat \theta, \theta)
+        \]
+    \end{itemize}
+\end{pbox}
+\begin{gbox}{Bayes' Estimator and Minimax Estimator}
+    $\hat \theta$ is called a \textbf{Bayes' estimator} if 
+    \[
+    \hat \theta = \argmin_{\tilde \theta} \int R(\tilde \theta, \theta)\pi(\theta) \dd \theta
+    \]
+    which is equivalent to 
+    \[
+    \forall \tilde{\theta} \quad \int R(\hat \theta, \theta) \pi(\theta)\dd \theta \leq \int R(\tilde{\theta}, \theta) \pi(\theta)\dd \theta.
+    \]
+    $\hat \theta$ is called a \textbf{minimax estimator} if 
+    \[
+    \hat \theta = \argmin_{\tilde \theta} \sup_{\theta\in\Theta} R(\tilde \theta, \theta).
+    \]
+    which is equivalent to 
+    \[
+    \forall \tilde{\theta} \quad  \sup_{\theta \in \Theta} R(\hat \theta,\theta) \leq \sup_{\theta \in \Theta} R(\hat\theta, \theta)
+    \]
+\end{gbox}
+Let's take a look at the Baye's estimator
+    \[
+    \int R(\hat \theta, \theta)\pi(\theta)\dd \theta = \int \int L(\hat \theta(x),\theta) P_\theta(x) \pi(\theta)\dd x \dd \theta.
+    \]
+    Note that $P_\theta(x)\pi(\theta) = P(x|\theta) \pi(\theta)$ is the joint distribution of $(x,\theta)$. It's also equal to $\pi(\theta | x) m(x)$ where $\pi(\theta|x)$ is the posterior distribution of $\theta$ and $m(x)$ is the marginal of $x$.
+    \newline
+    Then the average risk can be represented as: 
+    \[
+    \int R(\hat \theta, \theta) \pi(\theta)\dd \theta = \int\int L(\hat\theta(x),\theta) \pi(\theta|x)\dd \theta m(x)\dd x
+    \]
+    Note that we exchanged the order of integration with a non-rigorous application of the Fubini's theorem. (Most functions in this course are nice functions so we usually just apply Fubini's theorem without any check.)
+    \begin{itemize}
+        \item Now note that 
+        \[
+        \int L(\hat (x), \theta) \pi(\theta|x)\dd\theta) 
+        \] is a function of $x$.
+        \item We can find a number $\hat \theta_\pi(x)$ that minimizes this function: 
+        \[
+        \hat \theta_\pi(x) = \argmin_a \int L(a,\theta) \pi(\theta|x)\dd \theta.
+        \]
+        \item Claim: this estimator is Bayes.
+        \item Note that in \[\argmin_{\hat \theta} \int R(\hat \theta, \theta)\pi(\theta) \dd \theta,\]
+        it's a minimization over all functions. But now we are dealing a minimization over all numbers.
+        \begin{proof}
+            We want to show that for any $\hat \theta$ 
+            \[
+            \int R(\hat \theta_\pi,\theta) \pi(\theta)\dd \theta \leq \int R(\hat \theta,\ theta)\pi(\theta) \dd \theta
+            \]
+            \begin{align*}
+                \int R(\hat \theta_\pi,\ theta) \pi(\theta)\dd \theta &= \int \int L(\hat \theta_\pi(x),\theta) \pi(\theta|x)\dd \theta m(x) \dd x\\
+                &\leq \int \int L(\hat\theta(x),\theta)\pi(\theta|x) \dd \theta m(x)\dd x\\
+                &= \int R(\hat \theta, \theta)\pi(\theta)\dd \theta
+            \end{align*}
+            by the definition of $\hat \theta_\pi$
+        \end{proof}
+    \end{itemize}
+    \begin{pbox}{An important example}
+        Consider $\Theta \subset \mathbb{R}$. 
+        \[
+        L(\hat \theta, \theta) = (\hat \theta - \theta)^2
+        \]
+        \begin{align*}
+        \hat \theta_\pi(x) &= \argmin_a \int (a-\theta)^2\pi(\theta|x)\dd \theta\\
+        &= \argmin_a \mathbb{E}((a-\theta)^2 |x)
+        \end{align*}
+        The solution of this minization problem is apparently 
+        \[
+        \mathbb{E}[\theta|x]
+        \]
+        
+        \begin{itemize}
+            \item (some useful remark: think of expectation as projection.)
+            \item Very important fact to remember: Suppose we have a random variable $Y\in \mathbb{R}$.
+            \[
+            \mathbb{E}[Y-\mu]^2 = \Var(Y) + (\mathbb{E}Y -\mu)^2
+            \]
+            The mean square error is the sum of variance and bias squared. We just used the conditional version of this fact.
+        \end{itemize}
+    \end{pbox}
+    \begin{pbox}{Bernoulli Example}
+        Suppose $X_1,\dots, X_n$ are i.i.d. Bernoulli(p), and consider \[
+        L(\hat{p}, p) = (\hat p - p)^2
+        \]
+        Consider the beta prior
+        \[
+        \pi = Beta(\alpha, \beta), \quad \pi(p) \propto p^{\alpha-1}(1-p)^{\beta - 1}
+        \]
+        Then 
+        \[
+        p| X_1, \dots, X_n \sim Beta(\sum_{X_i} + \alpha, \sum_{1-X_i}+\beta)
+        \]
+        Then the Bayes estimator is 
+        \[
+        \hat p = \mathbb{E}(p|X_1,\dots, X_n) = \frac{\sum X_i + \alpha}{n+\alpha + \beta} 
+        \]
+        Let's now compute the risk. 
+        \begin{align*}
+            R(\hat p, p) &= \mathbb{E}_p(\hat p -\ p)^2 \\
+            &= \Var(\hat p) + (\mathbb{E}_p (\hat p-p))^2\\
+            &= (\frac{n}{n+\alpha+\beta})^2 \frac{p(1-p)}{n}+ (\frac{\alpha+\beta}{\alpha+\beta +n})^2 (\frac{\alpha}{\alpha+\beta}-p)^2
+        \end{align*}
+
+    Now let's find the minimax estimator:
+    \[
+    \hat \theta_{minimax} = \argmin_{\hat\theta}\sup_{\theta\in\Theta} R(\hat\theta,\theta)
+    \]
+    \begin{itemize}
+        \item Note that this is analogous to the equilibrium of a game in game theory.
+        \item Prof. Chao remarked that the minimax estimator is harder to find than the average estimator.
+    \end{itemize}
+    \end{pbox}
+    \begin{bbox}{Theorem: Bayes and Minimax Estimator}
+        Suppose for some prior distribution $\pi$, $\hat \theta$ satisfies that 
+        \[
+        \sup_{\theta\in\Theta} R(\hat\theta, \theta) = \inf_{\tilde{\theta}}\int R(\tilde{\theta},\theta)\pi(\theta)\dd \theta
+        \]
+        then $\hat \theta$ is minimax.
+        \begin{itemize}
+            \item To find the minimax estimator, we are actually looking for a Bayes' estimator such that the average risk is minimized for some prior distribution on $\theta$.
+        \end{itemize}
+        \begin{proof}
+            \begin{enumerate}
+                First of all,
+                \[
+                \forall \tilde{\theta}, \sup_{\theta \in \Theta} R(\tilde{\theta},\theta) \geq \int R(\tilde{\theta}, \theta) \pi(\theta) \dd \theta
+                \]
+                This is apparently true because this is just saying that "largest is greater than average." This inequality is always used.
+                \begin{align*}
+                    \sup_{\theta \in \Theta} R(\tilde{\theta},\theta) &\geq \int R(\tilde{\theta}, \theta) \pi(\theta) \dd \theta\\
+                    &\geq \inf_{\tilde{\theta}}\int R(\tilde{\theta},\theta) \pi(\theta)\dd \theta\\
+                    &= \sup_{\theta \in \Theta} R(\hat \theta,\theta)
+                \end{align*}
+            \end{enumerate}
+        \end{proof}
+    \end{bbox}
+    The theorem might be hard to use but it has a nice corollary and it is an important tool for finding minimax estimator.
+    \begin{bbox}{Corollary}
+        If $\hat \theta = \hat \theta_{\pi}$ for some $\pi$ and $R(\hat \theta_\pi, \theta)$ is constant over $\theta \in \Theta$, then $\hat \theta$ is minimax.
+        \begin{proof}
+            Let's check the condition of the above theorem. 
+            \begin{enumerate}
+                \item First, the worst risk is equal to the average risk because the risk is constant
+                \begin{align*}
+                \sup_{\theta \in \Theta} R(\hat \theta, \theta) &= \int R(\hat \theta, \theta) \pi(\theta)\dd \theta\\
+                &= \inf_{\tilde{\theta}} \int R(\tilde{\theta},\theta) \pi(\theta)\dd \theta
+                \end{align*}
+                \item The second equality is because $\hat \theta$ is a Bayes estimator. \newline
+                
+                Now the condition of theorem is satisfied and $\hat \theta$ is minimax.
+            \end{enumerate}
+        \end{proof}
+    \end{bbox}
+    \begin{pbox}{Bernoulli Minimax Example}
+        Let $X_1,\dots, X_n$ be iid Bernoulli(p), and lost function $L(\hat p, p) = (\hat p - p)^2$.
+        \begin{itemize}
+            \item The Bayes estimator as we have found is 
+            \[
+            \hat p = \mathbb{E}(p|X_1,\dots, X_n) = \frac{\sum X_i + \alpha}{\alpha+\beta +n}
+            \]
+            \item 
+            \begin{align*}
+                R(\hat p, p) &= \mathbb{E}_\theta (\hat p- p)^2\\
+                &= (\frac{n}{n+\alpha+\beta})^2\frac{p(1-p)}{n} + (\frac{\alpha+\beta}{n+\alpha+\beta})^2(\frac{\alpha}{\alpha+\beta} - p)^2
+            \end{align*}
+            \item This is a quadratic function of $p$:
+            \begin{align*}
+                &(\frac{n}{n+\alpha+\beta})^2\frac{p(1-p)}{n} + (\frac{\alpha+\beta}{n+\alpha+\beta})^2(\frac{\alpha}{\alpha+\beta} - p)^2 \\
+                &= \left[\left(\frac{\alpha+\beta}{n+\alpha+\beta}\right)^2 - \frac{1}{n} \left(\frac{n}{n+\alpha+\beta}\right)^2\right] p^2\\
+                &+ \left[\frac{1}{n}\left(\frac{n}{n+\alpha+\beta}\right)^2 - \left(\frac{\alpha+\beta}{n+\alpha+\beta}\right)^2\frac{2\alpha}{\alpha+\beta}\right] p\\
+                &+ \left(\frac{\alpha+\beta}{n+\alpha+\beta}\right)^2 \left(\frac{\alpha}{\alpha+\beta}\right)^2
+            \end{align*}
+            \item To make the Bayes estimator constant, we need both the quadratic and linear terms to be zero.
+            \item 
+            \[
+            \begin{cases}
+                (\alpha+\beta)^2 = n\\
+                2\alpha(\alpha+\beta) = n
+            \end{cases}
+            \]
+            Let's solve these equations. We can take the square of the second equation to get that 
+            \[
+            n = 4\alpha^2, \quad \alpha = \frac{\sqrt{n}}{2}, \quad b =\frac{\sqrt{n}}{2}
+            \]
+            Therefore, 
+            \[
+            \hat p_{minimax} = \frac{\sum_i X_i + \frac{\sqrt{n}}{2}}{n+\sqrt{n}}
+            \]
+            Note that the MLE is $\hat p_{MLE} = \bar X$.
+            \begin{itemize}
+                \item Let's compare the minimax and the MLE estimators: 
+                \[
+                R(\hat p_{MLE}, p) = \mathbb{E}_p (\hat p_{MLE}, p) = \mathbb{E}_p(\hat p - p)^2 = \frac{p(1-p)}{n}
+                \]
+                \[
+                R(\hat p_{minimax}, p) = \frac{1}{4(\sqrt{n}+1)^2}
+                \]
+                Note that $\max_p R(\hat p_{MLE}, p) = \frac{1}{4n}$. Therefore, $\hat p_{minimax}$ is doing a little better than the MLE in terms of maximum risk.
+            \end{itemize}
+        \end{itemize}
+    \end{pbox}
+
+    \begin{pbox}{Bernoulli Example with a Different Loss Function}
+        Let's normalize the loss function with the Fisher information. Let $X_1,\dots, X_n$ be iid Bernoulli(p) with loss function
+        \[
+        L(\hat p, p) = \frac{(\hat p - p)^2}{p(1-p)}
+        \]
+        Let the prior be the uniform prior: $\pi(p) = 1$. 
+        \[
+        \hat p(x) = \argmin_a \int \frac{(a-p)^2}{p(1-p)}\pi(p|x)\dd p
+        \]
+        \begin{enumerate}
+            \item Note that 
+            \[
+            \argmin_a \int \frac{(a-p)^2}{p(1-p)}\pi(p|x)\dd p = \argmin_a \int (a-p)^2\frac{\pi(p|x)}{p(1-p)}\dd p
+            \]
+            \[
+            \frac{\pi(p|x)}{p(1-p)}\propto p^{\sum_{i=1}^n X_i - 1} (1-p)^{\sum_i(1-X_i)-1} = Beta(\sum_{i=1}^n X_i, \sum_i (1-X_i))
+            \]
+            \item Therefore,
+            \[
+            \hat p(x) = \frac{\sum X_i}{\sum X_i + \sum (1-X_i)} = \bar X = \hat p_{MLE}
+            \]
+            \item Now let's look at the risk:
+            \[
+            R(\hat p,p) = \mathbb{E}_p \frac{(\bar X - p)^2}{(p(1-p)} = \frac{1}{n}
+            \] which is a constant. 
+            Therefore, $\hat p = \bar X$ is minimax.
+            \item Note that the result is very different from the last example, but we only normalized the loss function this time.
+        \end{enumerate}
+    \end{pbox}
+    \begin{pbox}{Normal Distribution Example}
+        Let $X_1, \dots, X_n$ iid $N(\mu, \sigma^2), \quad \mu \in \mathbb{R}^2$. The loss function is 
+        \[
+        (\hat \mu - \mu)^2
+        \]
+        Note that there's no question that the square error is the most natural choice of loss function for normal distribution, since the Fisher information is a constant.
+        \begin{itemize}
+            \item Question: Is $\bar X$ minimax?
+            \[
+            R(\bar X, \mu) = \mathbb{E}_{\mu}(\bar X - \mu)^2 = \frac{\sigma^2}{n}
+            \]
+            Note that this is not Bayes estimator since it's unbiased and ordinary squared‐error loss, Bayes estimator must be biased.
+            \item Our current tool box is not enough to prove this minimax. We need new tools to show that this is minimax.
+        \end{itemize}
+    \end{pbox}
+\end{document}

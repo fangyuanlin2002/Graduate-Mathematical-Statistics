@@ -1,0 +1,89 @@
+\documentclass[../main.tex]{subfiles}
+
+\begin{document}
+
+\section*{GR6201 Homework 2}
+\begin{enumerate}
+    \item[1. (10 points)] Suppose $X_1, \ldots, X_n$ are iid from a distribution on $\mathbb{R}$ with the following pdf with respect to Lebesgue measure:
+    \[
+    p_\theta(x) \propto e^{-\frac{x^2}{2\theta^2} + \frac{x}{\theta}}, \qquad \theta > 0.
+    \]
+    \begin{enumerate}
+        \item[(i)] Find, with proof, a minimal sufficient statistic $T(X)$ for this problem.
+        \item[(ii)] Is your statistic complete sufficient?
+    \end{enumerate}
+
+    \item[2. (10 points)] Suppose $X_1, \ldots, X_n$ are iid from a distribution on $\mathbb{R}$ with the following pdf with respect to Lebesgue measure:
+    \[
+    p_\theta(x) \propto e^{-\frac{x^2}{2\theta^2} + \frac{x}{\theta^2}}, \qquad \theta > 0.
+    \]
+    \begin{enumerate}
+        \item[(i)] Find, with proof, a minimal sufficient statistic $T(X)$ for this problem.
+        \item[(ii)] Is your statistic complete sufficient?
+    \end{enumerate}
+
+    \item[3. (20 points)] $X_1, \ldots, X_n$ are iid from $U(0,\theta)$, where $\theta > 0$ is unknown.
+    \begin{enumerate}
+        \item[(i)] Find, with proof, a complete sufficient statistic for $\theta$. You may use the following fact: if $h:(0,\infty)\to\mathbb{R}$ satisfies $\int_0^t h(x)\,dx=0$ for all $t>0$, then $h=0$ almost surely.
+        \item[(ii)] Show that $\frac{X_1}{X_{(n)}}$ is independent of $X_{(n)}$.
+        \item[(iii)] Compute $\mathbb{E}\!\left[\left(\frac{X_1}{X_{(n)}}\right)^k\right]$ explicitly for every positive integer $k$.
+        \item[(iv)] Hence or otherwise find the conditional distribution of $X_1$ given $X_{(n)}$.
+    \end{enumerate}
+
+    \item[4. (15 points)] Suppose $X$ is a discrete random variable taking values in $\mathcal{X} := \{-1,0,1,2,\dots\}$ with pmf
+    \[
+    \mathbb{P}(X=-1) = p, 
+    \qquad \mathbb{P}(X=k) = q^2 p^k, \; k\geq 0,
+    \]
+    where $p\in(0,1)$ is unknown and $q=1-p$.
+    \begin{enumerate}
+        \item[(a)] Suppose $U:\mathcal{X}\to\mathbb{R}$ satisfies $\mathbb{E}U(X)=0$ for all $p\in(0,1)$. Show there exists $a\in\mathbb{R}$ such that $U(x)=ax$ for all $x\in\mathcal{X}$.
+        \item[(b)] Suppose $\delta(X)$ is an UMVUE for $g(p)$, where $g:(0,1)\to\mathbb{R}$. Find $g(p)$ as explicitly as possible.
+        \item[(c)] Does there exist a complete sufficient statistic for this problem?
+    \end{enumerate}
+
+    \item[5. (15 points)] Let $h:\mathbb{R}\to\mathbb{R}$ be nonnegative measurable, and define
+    \[
+    \Theta := \left\{ \theta\in\mathbb{R}: \int_{\mathbb{R}} e^{\theta x} h(x)\,dx < \infty \right\}.
+    \]
+    Assume $\Theta$ is not a singleton.
+    \begin{enumerate}
+        \item[(i)] Show that $\Theta$ is an interval.
+        \item[(ii)] For $\theta \in \Theta$, let $G(\theta)=\int_{\mathbb{R}} e^{\theta x} h(x)\,dx$. Let $\theta_0$ be in the interior of $\Theta$. Show that
+        \[
+        \int_{\mathbb{R}} x e^{\theta_0 x} h(x)\,dx < \infty.
+        \]
+        \item[(iii)] Using Dominated Convergence Theorem, show that
+        \[
+        G'(\theta_0) = \lim_{\delta\to 0} \int_{\mathbb{R}} \frac{e^{(\theta_0+\delta)x}-e^{\theta_0 x}}{\delta} h(x)\,dx 
+        = \int_{\mathbb{R}} x e^{\theta_0 x} h(x)\,dx.
+        \]
+    \end{enumerate}
+
+    \item[6. (10 points)] Suppose 
+    \[
+    p_\theta(x) = \frac{1}{1+(x-\theta)^2}, \qquad x,\theta \in \mathbb{R}.
+    \]
+    Fix $\theta_0\in\mathbb{R}$. Show that there exists $\delta>0$ such that for all $|h|<\delta$,
+    \[
+    \left|\frac{p_{\theta_0+h}(x)-p_{\theta_0}(x)}{h p_{\theta_0}(x)}\right|\leq b_{\theta_0,\delta}(x), 
+    \qquad \text{and} \qquad \int_{\mathbb{R}} b_{\theta_0,\delta}(x)p_{\theta_0}(x)\,dx < \infty.
+    \]
+
+    \item[7. (10 points)] Find the UMVUE in the following cases:
+    \begin{enumerate}
+        \item[(i)] $X_1,\ldots,X_n \overset{\text{iid}}{\sim} N(\mu,\sigma^2)$ with $\mu\in\mathbb{R}$, $\sigma^2>0$ both unknown. Estimate $p$ such that $\mathbb{P}(X_1\leq p)=\tfrac13$.
+        \item[(ii)] $X_1,\ldots,X_n \overset{\text{iid}}{\sim} U(0,\theta)$ with $\theta$ unknown. Estimate $g(\theta)$, where $g:\Theta\to\mathbb{R}$ is continuously differentiable.
+    \end{enumerate}
+
+    \item[8. (10 points)] Let $\Theta_0=(0,1)$ and $\Theta=(0,1]$. Suppose
+    \[
+    P_\theta =
+    \begin{cases}
+        \text{Bin}(10,\theta), & \theta\in(0,1),\\
+        \text{Poisson}(10), & \theta=1.
+    \end{cases}
+    \]
+    Show that $T(X)=X$ is complete sufficient for $\{P_\theta: \theta\in\Theta_0\}$, but not for $\{P_\theta: \theta\in\Theta\}$.
+\end{enumerate}
+\end{document}

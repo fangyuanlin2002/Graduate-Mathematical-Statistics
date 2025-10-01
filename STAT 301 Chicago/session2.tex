@@ -1,0 +1,293 @@
+\documentclass[../main]{subfiles}
+\begin{document}
+
+\section{Review: Sufficiency}
+
+Recall the definition of sufficient statistics: Suppose we have a distribution parametrized by $\theta$: \[
+(P_\theta, \theta \in \Theta), \quad X_1,\dots, X_n \overset{i.i.d.}{\sim} P_\theta
+\]
+$T=T(X_1,\dots, X_n)$ is called suffient iff $X|T$ does not dependent on $\theta$.
+\begin{gbox}{An Alternative Bayesian Definition of Sufficiency}
+    $T$ is sufficient if and only if \[
+    \theta \to T \to X
+    \] forms a Markov chain, i.e. \[
+    \theta \perp X |T
+    \]
+    A useless remark: Note that $\theta \to X\to T$ is always a Markov chain. 
+\end{gbox}
+The following theorem is very easy to use in practice.
+\begin{bbox}{Factorization Theorem}
+    Suppose $(P_\theta: \theta \in \Theta)$ is continuous or discrete (has pdf or pmf), then $T$ is sufficient if and only if \[
+    p(X|\theta) = g_\theta(T(X))h(X)
+    \]
+    for some function $g_\theta$ and $h$.
+    \begin{itemize}
+        \item If given $T$, the value of $g_\theta$ is deterministic.
+    \end{itemize}
+    
+    \begin{proof}
+        We present the proof for the discrete case. Assume that the factorization condition holds, i.e. \[
+        P(X|\theta) = g_\theta(T(X))h(X).
+        \]
+        Let's check $T$ is sufficient: 
+        \begin{align*}
+            P(X=x|T=t) &= \frac{P(X=x, T=t)}{P(T=t)}\\
+            P(X=x, T=t)&= \begin{cases}
+                P(X=x) \quad T(x)=t\\
+                0 \quad T(x)\neq t 
+            \end{cases} = \mathbf{1}_{T(x)=t} P(X=x)\\
+            &= \mathbf{1}_{T(x)=t} g_\theta(T(X))h(X)\\
+            &= \mathbf{1}_{T(x)=t} g_\theta(t)h(X)
+        \end{align*}
+        Let's now look at the denominator and we use the law of total probability.
+        \begin{align*}
+            P(T=t) &= \sum_{x': T(x')=t}p(x'|\theta)\\
+            &=\sum_{x':T(x')=t} g_\theta(T(x'))h(X)\\
+            &=\sum_{x':T(x')=t}g_\theta(t) h(x')\\
+            &=g_\theta(t)\sum_{x':T(x')=t} h(x')
+        \end{align*}
+        The radio (conditional probability) is independent of $\theta$ because $g_\theta(t)$ gets cancelled out.
+        \[
+        P(X=x|T=t) = \frac{\mathbf{1}_{T(x)=t}h(x)}{\sum_{x':T(x')=t}h(x')}
+        \] does not dependent on $\theta$, so $T$ is sufficient.
+        \newline
+        Now suppose that $T$ is sufficient. 
+        \[
+        P(x|\theta) = P_\theta(X=x)
+        \]
+        Note that it is equal to 
+        \[
+            P_\theta(X=x) = P_\theta(X=x, T(X)=T(x))
+        \]
+        Now we can factorize this joint distribution into conditional distribution and the marginal distribution.
+        \begin{align*}
+            &P_\theta(X=x|T(X)=T(x)) P_\theta(T(X)=T(x))\\
+            &=h(x) g_\theta(T(x))
+        \end{align*}
+        This first factor does not depend on $\theta$ by the sufficiency of $T$.
+    \end{proof}
+    
+\end{bbox}
+
+\begin{pbox}{Factorization Theorem on i.i.d. Normal}
+    Let $X_1,\dots, X_n \overset{i.i.d.}{\sim} N(\theta,1)$. Then \begin{align*}
+        P(X|\theta) &= \prod_{i=1}^n \frac{1}{\sqrt{2\pi}}e^{-\frac{(X_i - \theta)^2}{2}}\\
+        &= \left(\frac{1}{\sqrt{2\pi}}\right)^n e^{-\frac{1}{2}\sum_{i=1}^n(X_i-\theta)^2}\\
+        &= \left(\frac{1}{\sqrt{2\pi}}\right)^n e^{-\frac{1}{2}\sum_{i=1}^n(X_i^2) - \frac{1}{2}n\theta ^2 +\theta \sum_{i=1}^n X_i}\\
+        &= \left(\frac{1}{\sqrt{2\pi}}\right)^n e^{-\frac{1}{2}\sum_{i=1}^n(X_i^2)}e^{- \frac{1}{2}n\theta ^2 +\theta \bar X}
+    \end{align*}
+    Therefore, $\bar X$ is sufficient.
+\end{pbox}
+\begin{pbox}{Factorization Theorem on i.i.d. Uniform Distribution}
+    Let $X_i$ be iid uniform distribution on the interval $(,\theta)$. Then \begin{align*}
+        p(x|\theta) &= \prod_{i=1}^n (\frac{1}{\theta} \mathbf{1}_{0<X_i <\theta})\\
+        &=\theta^{-n}\prod_{i=1}^n \mathbf{1}_{0<x_i <\theta}\\
+        &=\theta^{-n}\mathbf{1}_{0<\min_{i}x_i, \max_{i}x_i < \theta}\\
+        &=\theta^{-n}\mathbf{1}_{0<\min_i x_i}\mathbf{1}_{\max_i x_i < \theta}
+    \end{align*}
+    Therefore, $\max_i x_i$ is sufficient.
+\end{pbox}
+
+\section{Exponential Family}
+
+\begin{gbox}{Exponential Family}
+    A distribution $p$ (pmf or pdf) is in the exponential family if 
+    \[
+    p(x|\theta) = \exp\left(\sum_{j=1}^d \eta_j(\theta)T_j(x)-B(\theta)\right) h(x)
+    \] where $\eta$ is called natural parameter, a function of the underlying parameter $\theta$. $T_j$ is a sufficient statistics. $B(\theta)$ is a normalizing factor, i.e. \[
+    B(\theta) = \log \int e^{\sum_{j=1}^d \eta_j(\theta)T_j(x)}h(x)d\mu(x).
+    \]
+    $h(x)$ is called the base measure.
+\end{gbox}
+\begin{pbox}{Exponential Family and Exponential Distribution}
+    The exponential distribution $\exp(\theta)$ belongs to the exponential function.
+    \begin{align*}
+        p(x|\theta) &= \theta e^{-x\theta} \mathbf{1}_{x\ge 0}\\
+        &=\exp(-\theta x + \log\theta)\mathbf{1}_{x\ge 0}
+    \end{align*}
+    Here $\theta$ is the natural parameter. $x$ is the sufficient statistic. $\log(\theta)$ is the log-partition function. The indicator is the base measure.
+\end{pbox}
+\begin{pbox}{Exponential Family and Gaussian Distribution}
+    Consider $N(\mu,\sigma^2)$ where \begin{align*}
+        p(x|\theta) &= \frac{1}{\sqrt{2\pi\sigma^2}}e^{-\frac{1}{2}(x-\mu)^2/\sigma^2}\\
+        &= \exp\left(-\frac{x^2}{2\sigma^2}+\frac{\mu}{\sigma^2}x-\frac{\mu^2}{2\sigma^2}-\frac{1}{2}\log(2\pi\sigma^2)\right)
+    \end{align*}
+\end{pbox}
+Most common distributions are in the exponential family. The exponential family is a convenient concept when we consider i.i.d. observations, where the joint likelihood is \[
+p(x_1,\dots,x_n | \theta) = \exp\left(\sum_{j=1}^d \eta_j(\theta)\left(\sum_{i=1}^n T_j(x_i)\right)\right)\prod_{i=1}^n h(x)
+\]
+Note that this is still an exponential family where the sufficient statistic is the sum \[
+T = \left(\sum_{i=1}^nT_1(x_i),\dots, 
+ \sum_{i=1}^n T_d(x_i)\right)
+\]
+The sufficient statistic is still $d$ dimensional, so you can always compress your data into $d$ dimension.
+
+\begin{gbox}{Canonical Form of Exponential Family}
+    An exponential family distribution $p$ is of the canonical form if 
+    \[
+    p(x|\eta) = \exp(\sum_{j=1}^d\eta_jT_j(x)-A(\eta))h(x)
+    \]
+    where the natural parameter $\eta = \theta$ is the identity function. $A(\eta)$ is the normalizing function: \[
+    \log \int e^{\sum_{j=1}^d \eta_j T_j(x)}h(x)d\mu(x)
+    \]
+\end{gbox}
+\subsection{Minimal Exponential Family}
+We should make sure $d$ is minimized and if so, the exponential family is called minimal. 
+\begin{gbox}{Minimal Exponential Family (Informal)}
+    An exponential family $(P_\eta: \eta \in H)$ (of canonical form) is minimal if its dimension cannot be reduced.
+    \newline
+    (This is not a formal definition)
+\end{gbox}
+\begin{pbox}{A non-minimal example}
+    Let \begin{align*}
+        p(x|\eta)&=\exp(\eta_1 T(x) + \eta_2 (3T(x)+2)-A(\eta))\\
+        &=\exp((\eta_1+3\eta_2)T(x)+2\eta_2 - A(\eta))
+    \end{align*}
+    In this example, we reduced the dimension of the exponential family from $2$ to $1$. This happened because the sufficient statistics are linearly dependent.
+    \newline
+    Now if the natural parameters are linearly dependent, then we can also reduce dimension: 
+    \begin{align}
+        p(x|\eta)&=\exp(\eta T_1(x) + (4-5\eta) T_2(x)-A(\eta))\\
+        &=\exp(\eta (T_1(x)-5T_2(x))-A(\eta))\exp(4T_2(x))
+    \end{align}
+\end{pbox}
+\subsection{Canonical Form}
+Now we present the formal definition of canonical form. 
+\begin{gbox}{Formal Definition of Canonical Form}
+    An exponential family $(P_\eta,\eta\in H)$ (of canonical form) is minimal if its sufficient statistics are linearly independent and natural parameters are linearly independent.
+\end{gbox}
+There are two types of minimal exponential families.
+\begin{enumerate}
+    \item Full rank: the parameter space $H$ contains an open d-dimensional rectangle.
+    \item Curved: The natural parameters $\eta_1, \dots, \eta_d$ are related in non-linear ways.
+\end{enumerate}
+For example: 
+\begin{pbox}{Normal Distribution Example}
+    \begin{align}
+        p(x|\mu,\sigma^2) &= \exp\left(-\frac{x^2}{2\sigma^2}+\frac{\mu}{\sigma^2}x-\frac{\mu^2}{2\sigma^2}-\frac{1}{2}\log(2\pi\sigma^2)\right)
+    \end{align}
+    Let \begin{enumerate}
+        \item \[
+        T_1(x)=-x^2, \quad T_2(x)=x
+        \]
+        \item \[
+        \eta_1 = \frac{1}{2\sigma^2}, \quad \eta_2 = \frac{\mu}{\sigma^2}
+        \]
+
+        Let's consider a weird Poisson-like example, $N(\sigma^2,\sigma^2)$. We get that \[
+        \eta_2 = 1
+        \] and the expression becomes non-minimal and $N(\sigma^2,\sigma^2)$ is a one-dimensional exponential family.
+        \newline
+        Now let's consider $\mu = \sqrt{\sigma^2}$. Then 
+        \[
+        \eta_1 = \frac{1}{2\sigma^2}, \quad \eta_2 = \frac{1}{\sqrt{\sigma^2}}
+        \]
+        The natural parameters are related in a non-linear way, so we cannot reduce the dimension further. $N(\sqrt{\sigma^2}, \sigma^2)$ a 2-dimensional curved exponential family.
+        \newline
+        Now if there is no constraint on $\mu$ and $\sigma^2$, then the exponential family is minimal and full rank.
+        \[
+        H = (0,\infty) \times \mathbb{R}
+        \]
+    \end{enumerate}
+\end{pbox}
+To summarize, non-minimal exponential families are over-parameterized.
+\subsection{Minimal Sufficiency}
+\begin{gbox}{Minimally Sufficient}
+    $S$ is minimally sufficient if and only if for every sufficient $T$, $S$ is a function of $T$.
+\end{gbox}
+\begin{pbox}{Example of minimally sufficient statistic}
+$X_i$ i.i.d. $N(\theta,1)$
+    \begin{enumerate}
+        \item $T_1 = (X_1,\dots, X_n)$
+        \item 
+        \[
+        T_2 = (X_1+X_2, X_3 + X_4, \dots, X_{n-1}+X_n)
+        \]
+        \item 
+        \[
+        T_3 = (\sum_{i\le n/2} X_i, \sum_{i?n/2}X_i)
+        \]
+        \item 
+        \[
+        T_4 =\sum_i X_i
+        \]
+    \end{enumerate}
+    They are all sufficient statistics. We see that $T_4$ is a function of $T_1, T_2$ and $T_3$, but not vice versa. We will later show that $T_4$ is minimal statistic.
+\end{pbox}
+\subsection{Finding minimally sufficient statistic}
+\subsubsection{Sub-Family Method}
+\begin{bbox}{Lemma}
+    Suppose $\Theta_0 \subset \Theta$, $S$ is minimally sufficient for the small family $(P_\theta:\theta\in \Theta_0)$ and sufficient for the big family $(P_\theta:\theta\in \Theta)$, then it is minimally sufficient for the big family.
+    \begin{itemize}
+        \item To check minimal sufficiency, you only need to find a convenient sub-family and check minimal sufficiency for that small family.
+    \end{itemize}
+    \begin{proof}
+        The proof directly uses the definition of minimal sufficiency. Suppose $T$ is an arbitrary sufficient statistic. Then $S=f(T)$ since $S$ is minimally sufficient on the small family $(P_\theta: \theta \in \Theta_0)$. 
+    \end{proof}
+\end{bbox}
+\begin{bbox}{Theorem: Minimal sufficiency of likelihood ratios}
+    Assume $(P_\theta: \theta \in \theta_0, \theta_1, \dots, \theta_d)$ share common support, then
+    \[
+    T(X) = \left(\frac{P_{\theta_1}(X)}{P_{\theta_0}(X)}, \dots, \frac{P_{\theta_d}(X)}{P_{\theta_0}(X)} \right)
+    \]
+    is minimally sufficient.
+    \begin{itemize}
+        \item Note that the assumption is not true for uniform distribution on $(0,\theta)$ since the support does depend on $\theta$, but the assumption is true for Gaussian, binomial, exponential family etc.
+        \item If $d=1$, i.e. we only have $\theta_0$ and $\theta_1$, then the likelihood ratio of the distributions itself is a 1-dimensional minimally sufficient statistic.
+    \end{itemize}
+    
+    \begin{proof}
+        The proof is actually easy. \begin{enumerate}
+            \item We need to review the factorization theorem. $T$ is sufficient if and only if the distribution of $X$ can be factored into two parts. The first part only depends on $\theta$ through the statistic $T(X)$. The second part is function of $X$.
+            \item We can always factorize the likelihoods using the following algorithm: 
+            \begin{enumerate}
+                \item \[
+                P_{\theta_0}(X) = P_{\theta_0}(X)
+                \]
+                \item \[
+                P_{\theta_j}(X) = T_j(X) P_{\theta_0}(X), \quad j=1,\dots, d
+                \]
+                This is immediate from the definition of $T$.
+            \end{enumerate}
+            \item Now define \[
+            g_{\theta_j}(T(x)) = \begin{cases}
+                1 \quad  j=0,\\
+                T_j(x) \quad j=1,\dots, k
+            \end{cases}
+            \]
+            \[
+            h(x) = P_{\theta_0}(x)
+            \]
+            $\theta_0$ can be an arbitrary element in the parameter space so we have a valid $h$ because it does not depend on knowledge of $\theta$.
+            \item Note that if a statistic $T$ is sufficient, then \[
+            \frac{P(x|\theta_1)}{P(x|\theta_0)} = \frac{g_{\theta_1}(T(x))}{g_{\theta_0}(T(x))}
+            \]
+            $h(x)$ gets cancelled out. The likelihood ratio only depends on $x$ through $T(x)$.
+            \item Now suppose $T'$ is an arbitrary sufficient statistic, by the above conclusion, the likelihood ratio is a function of $T'(x)$. 
+            \item Since $T$ is a function of likelihood ratio, $T$ is a function of $T'$, meaning that $T$ is a minimally sufficient by definition.
+        \end{enumerate}
+    \end{proof}
+\end{bbox}
+\begin{pbox}{Bernoulli Likelihood Ratio Example}
+    Let $X_i$ be i.i.d. Bernoulli($\theta$). $\theta \in [0,1]$. 
+    \[
+        \sum_{i=1}^n X_i
+    \] is a sufficient statistic.
+    \newline
+    We will now show it's minimally sufficient using the subfamily method.
+    \newline
+    Consider the subfamily $\theta_0 = 0.5, \theta_1 = 0.6$. The likelihood ratio is going to be our minimally sufficient statistic: 
+    \[
+    \frac{p(x|\theta_1)}{p(x|\theta_0)} = \frac{\theta_1^{\sum_{i=1}^nx_i}(1-\theta_1)^{n-\sum_i x_i}}{\theta_0^{\sum x_i} (1-\theta_0)^{n-\sum_i x_i}}
+    \]
+    It's equal to \[
+    \left(\frac{\theta_1}{\theta_0}\right)^{\sum x_i}  \left(\frac{1-\theta_1}{1-\theta_0}\right)^{n-\sum x_i} = \left(\frac{\theta_1}{\theta_0} \frac{1-\theta_1}{1-\theta_0}\right)^{\sum x_i} \left(\frac{1-\theta_1}{1-\theta_0}\right)^n
+    \]
+    Which is equal to 
+    \[
+    (\frac{3}{2})^{\sum x_i} (\frac{4}{5})^n
+    \]
+    This guy is minimally sufficient for the subfamily $\{0.5, 0.6\}.$
+    Therefore it's always minimally sufficient for the original family $[0,1]$. However, note that this is a monotonic function of the sum statistic $\sum x_i$, so it's equivalent/bijective to the sums $\sum x_i$. Therefore, $\sum x_i$ is also minimally sufficient.
+\end{pbox}
+\end{document}

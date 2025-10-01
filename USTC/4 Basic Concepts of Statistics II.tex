@@ -1,0 +1,93 @@
+\documentclass[../main]{subfiles}
+\begin{document}
+\section{Basic Concepts of Statistical Inference}
+There are two topics under statistical inference: 1, Estimation. 2, Hypothesis Testing.
+\subsection{Estimation}
+Estimation in statistics refers to estimation of some parameter that parameterizes a distribution.
+\[
+\mathcal{F} = \{f(x_1,\dots,x_n, \theta): \theta \in \Theta\}
+\]
+$\mathcal{F}$ is called a \textit{distribution family}. $\Theta$ is called the parameter space.
+\newline
+Statistical inference infers the parameter based on sample data.
+\subsection{Statistic}
+A \textit{statistic} is a function of the sample data. 
+\[
+T = T(X_1,\dots, X_n)
+\]
+For example, $T = \sum_{i=1}^n X_i - a$ is a statistic if $a$ is a fixed number. It's not a statistic if $a$ is not given.
+\newline
+A statistic is random before observation and fixed after observation.
+\subsection{Common Statistics}
+The most common statistics are sample moments and order statistics.
+\begin{gbox}{kth Sample Moment}
+    \[
+    a_k = \frac{1}{n} \sum_{i=1}^n X_i^k
+    \]
+    The central kth moment is: \[
+    m_k = \frac{1}{n}\sum_{i=1}^n (x_i - \bar x)^k
+    \]
+\end{gbox}
+\begin{itemize}
+    \item By the law of large numbers, $a_k \to \mathbb{E} X^k$, a.s.. 
+\end{itemize}
+\begin{gbox}{Sample Variance}
+    \[
+    s^2 = \frac{1}{n-1}\sum_{i=1}^n (X_i-\bar X)^2
+    \]
+    where $n-1$ is called the \textit{degree of freedom}. The degree of freedom is the number of independent variables that can vary freely. 
+    \begin{itemize}
+        \item To understand the degree of freedom, consider \[
+        Y_i = X_i - \bar X
+        \]
+        Then $\sum_{i=1}^n Y_i = 0$
+
+        \item Statistican have defined 
+        \[
+        \bar \nu = \frac{S}{\bar X}
+        \]
+        as the \textit{Coefficient of Variation} (CV).
+    \end{itemize}
+\end{gbox}
+\begin{gbox}{Sample Skewness and Kurtosis}
+    The skewness is defined as 
+    \[
+    \hat \beta_1 = \frac{m_3}{m_2^{\frac{3}{2}}} \to \mathbb{E}\left(\frac{X-a}{\sigma}\right)^3
+    \]
+    The kurtosis defined as 
+    \[
+    \hat \beta_2 = \frac{m_4}{m_2} \to \mathbb{E}\left(\frac{x-a}{\sigma}\right)^4
+    \]
+\end{gbox}
+\begin{gbox}{Order Statistic}
+    Let sample data be \[
+    X_1,\dots, X_n
+    \]
+    Define \[
+    X_{(1)} = \min_{1<i\leq n} X_i, \dots X_{(n)} = \max_{i} X_i
+    \]
+    \[
+    X_{(1)} \leq X_{(2)} \leq \dots \leq X_{(n)}
+    \]
+    $(X_{(1)}, X_{(2)}, X_{(n)})$ is called the order statistic.
+\end{gbox}
+\begin{gbox}{Range and Median}
+    \[
+    R = X_{(n)} - X_{(1)}
+    \]
+    \[
+    m = \begin{cases}
+        X_{(\frac{n+1}{2})}\\
+        \frac{1}{2}(X_{(\frac{n}{2})}+(X_{(\frac{n}{2}+1)}))
+    \end{cases}
+    \]
+\end{gbox}
+\begin{gbox}{Empirical Distribution Function}
+\[
+F_n(x) = \frac{1}{n}\sum_{i=1}^n \mathbf{I}_{X_i \leq x}
+\]
+    \begin{itemize}
+    \item By the law of large numbers, the empirical distribution converges to the true distribution almost surely.
+\end{itemize}
+\end{gbox}
+\end{document}

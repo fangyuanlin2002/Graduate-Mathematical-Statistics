@@ -1,0 +1,220 @@
+\documentclass[../main]{subfiles}
+\begin{document}
+\chapter{Sampling Distribution}
+\section{Distribution of a Statistic}
+\begin{gbox}{Sampling Distribution}
+    The distribution of a statistic 
+    \[
+    T = T(X_1,\dots, X_n) 
+    \] is called its \textit{sampling distribution}
+\end{gbox}
+\begin{itemize}
+    \item If a random variable $X$ follows a distribution $F$. The samples $(X_1,\dots, X_n) \sim \prod F(x_i)$ ($\prod f(x_i)$).
+    \item Consider \[
+    \bar X= \frac{1}{n}\sum X_i
+    \]
+    If we want to know about the distribution of $\bar X$, then we have to do a convolution approach, which is not always convenient. 
+    \item A common transformation we can do is by using the characteristic function which always exists: \[
+    g(t) = \bE e^{itX} = \int e^{itx} \dd F(x) = \int e^{itx}f(x)\dd x
+    \]
+\end{itemize}
+\begin{pbox}{Gamma Distribution Example}
+    Let 
+    \[
+    f(x, \lambda, \alpha) = \frac{\lambda^\alpha x^{\alpha-1}e^{-\lambda x}}{\Gamma(\alpha)} \mathbf{I}_{(0,\infty)}(x)
+    \]
+    where 
+    \[
+    \Gamma(x) = \int_{0}^\infty t^{x-1} e^{-t} \dd t, \quad x>0
+    \]
+\end{pbox}
+\begin{bbox}{Fangyuan: Gamma Function Property}
+    I think it's important to know the derivation of the most important property of Gamma function. It's done through integration by parts.
+    \[
+    \Gamma(z+1) = z \Gamma(z)
+    \]
+    \begin{proof}
+        \begin{align*}
+            \Gamma(z+1) &= \int_{0}^\infty t^{z}e^{-t}\dd t\\
+            &= -t^z e^{-t}\bigl\vert_{0}^\infty + \int_{0}^\infty z t^{z-1} e^{-t}\dd t\\
+            &= z \int_{0}^\infty t^{z-1} e^{-t}\dd t \\
+            &= z \Gamma(z)
+        \end{align*}
+    \end{proof}
+    This is the recursive property that defines factorials.
+\end{bbox}
+By the definition of the Gamma function, we immediately see that 
+\[
+f(x) = \frac{x^{\alpha - 1}e^{-x}}{\Gamma(\alpha)} I_{(0,\infty)}(x)
+\]
+is a probability density function, i.e. integrates to one. We can add the parameter $\lambda$ with a change of variable 
+\[
+y = \lambda^{-1}x
+\]
+\begin{bbox}{Gamma Function at $\frac{1}{2}$}
+    \[
+    \Gamma(\frac{1}{2}) = \sqrt{\pi}
+    \]
+    \begin{proof}
+        \begin{align*}
+            \Gamma(\frac{1}{2}) &= \int_{0}^\infty x^{\frac{1}{2}-1} e^{-x} \dd x \\
+            &= \int_0^\infty\frac{e^{-x}}{\sqrt{x}}\dd x
+        \end{align*}
+        Use a change of variable: Let 
+        \[
+        x = u^2, \quad \dd u = \frac{1}{2} \frac{1}{\sqrt{x}} \dd x
+        \]
+        \begin{align*}
+           &\int_0^\infty\frac{e^{-x}}{\sqrt{x}}\dd x\\
+           &= 2\int_{0}^\infty e^{-u^2}\dd u\\
+            &= 2 * \sqrt{\pi}/2\\
+            &=\sqrt{\pi}
+        \end{align*}
+    \end{proof}
+\end{bbox}
+\begin{bbox}{Characteristic Function of Gamma Distribution}
+    Let's go back to the characteristic function of Gamma distribution. 
+    \begin{align*}
+        g(t) &= \int_{0}^\infty \frac{e^{itx} \lambda^\alpha x^{\alpha-1}e^{-\lambda x}}{\Gamma(\alpha)}\dd x\\
+        &= \frac{\lambda^\alpha}{\Gamma(\alpha)}\int_{0}^\infty x^{\alpha-1}e^{(-\lambda-it)x} \dd x 
+    \end{align*}
+    Then a change of variable $(\lambda-it)x = u$. Then the computation requires knowledge in complex analysis.
+    \newline
+    Let me just present the result: 
+    \[
+    g(t) = \frac{1}{(1-\frac{it}{\lambda})^\alpha}
+    \]
+    \begin{itemize}
+        \item If we let $\alpha=1$, then the Gamma distribution becomes $\exp(\lambda)$ distribution.
+        \item Consider $\bar X = \frac{1}{n}\sum X_i$. 
+        \[
+        \bE e^{it\bar X} = \bE e^{\frac{it}{n}\sum X_i} = (\bE e^{\frac{it}{n}X_1})^n = \frac{1}{(1-\frac{it}{n\lambda})^n}
+        \]
+        \item This is a Gamma distribution with shape parameter $n$ and scale parameter $n\lambda$.
+        \item Finally we conclude that 
+        \[
+        f_{\bar X} (x) = \frac{(n-\lambda)^n x^{n-1}e^{-n\lambda x}}{(n-1)!} \mathbf{I}_{(0,\infty)}(x)
+        \]
+    \end{itemize}
+\end{bbox}
+\begin{bbox}{Distribution of Gaussian Sample Average}
+    Let $X_i \sim N(a, \sigma^2)$. Then 
+    \[
+    (X_1,\dots, X_n) = \left(\frac{1}{\sqrt{2\pi} \sigma}\right)^n \exp\left\{\frac{1}{2\sigma^2}\sum_{i=1}^n (x_i - a)^2\right\}
+    \]
+    \begin{align*}
+        g(t) &= \mathbb E[e^{itX}] = \int e^{itx}\frac{1}{\sqrt{2\pi}\sigma}e^{-\frac{(x-a)^2}{2\sigma^2}}\dd x\\
+        &= \frac{1}{\sqrt{2\pi}\sigma}\int e^{-\frac{1}{2\sigma^2}[(x-a)^2 - i2\sigma^2itx ]}\\
+        &= e^{ita - \frac{t^2}{2}\sigma^2}
+    \end{align*}
+    \begin{itemize}
+        \item 
+        \[
+        \sum_{j=1}^n a_j X_j \sim N)(\sum a_ja, \sigma^2 \sum a_j^2)
+        \]
+        \item If $a_j = \frac{1}{n}$, then $\bar X \sim N(a, \frac{\sigma^2}{n})$.
+    \end{itemize}
+\end{bbox}
+
+\section{Random Vectors}
+Let $X= \begin{bmatrix}
+    X_1\\
+    \vdots\\
+    X_n
+\end{bmatrix}$, $Y= \begin{bmatrix}
+    Y_1\\
+    \vdots\\
+    Y_n
+\end{bmatrix}$. Then 
+\[
+\mathbb E X= \begin{bmatrix}
+    \mathbb EX_1\\
+    \vdots\\
+    \mathbb E X_n
+\end{bmatrix}
+\]
+Similarly, the expectation of random matrix is also defined entry-wise.
+\begin{itemize}
+    \item $\mathbb E(AX) = A\mathbb E X$ by linearity of expectation.
+    \item $\mathbb E(A XB) = A(\mathbb E X) B$
+\end{itemize}
+\begin{gbox}{Covariance Matrix}
+    \[
+    \Cov (X,Y) = \mathbb E\left[(X-\mathbb E X)(Y-\mathbb E Y)^T\right]
+    \]
+    which is equal to 
+    \[
+    \begin{bmatrix}
+        \Cov(X_1,Y_1) & \cdots & \Cov(X_1, Y_n)\\
+        \vdots \\
+        \Cov(X_n, Y_1) &\cdots & \Cov(X_n, Y_n)
+    \end{bmatrix}
+    \]
+    \begin{itemize}
+        \item Note that the rank of the matrix $\vec a \,\vec b^T$ is always $1$. Also note that if we take expectation of $XY^T$, then the rank is not necessarily just $1$.
+        \item We call $\Cov(X,X) = \Var(X)$.
+    \end{itemize}
+    \begin{bbox}{Multivariate Gaussian Density}
+    \[
+        f(x) = \frac{1}{(2\pi)^{n/2}} (\det \Sigma)^{-1/2} \exp\{-\frac{1}{2}(x-\mu)^T \Sigma^{-1}(x-\mu)\}
+    \]
+    \end{bbox}
+\end{gbox}
+\section{Transformation of Random Variables}
+Suppose $y = \phi(x)$ and $x \sim f(x)\dd x \approx P(x\le X\le x+dx)$.
+Then 
+\[
+Y \sim f(\phi^{-1}(y))\left|\frac{\dd x}{\dd y}\right|\dd y
+\]
+\begin{itemize}
+    \item The inverse function theorem says that $\frac{\dd x}{\dd y} = \frac{1}{\frac{\dd y}{\dd x}}$.
+\end{itemize}
+If $X$ and $Y$ are both random vectors:
+\[
+Y_i = \phi_i(X_1,\dots, X_n), \quad (X_1,\dots,X_n)\sim f(x_1,\dots,x_n)\dd x_1 \dots \dd x_n
+\]
+Then 
+\[
+Y \sim f(\phi^{-1}(y))\left|\frac{\dd x_1}{\dd y_1}\dots \frac{\dd x_n}{\dd y_n}\right|
+\]
+\begin{pbox}{Special Case: Linear Transformation}
+    If $Y=AX$, then $X = A^{-1} Y$. $X\sim f(x)$. Then 
+    \[
+    Y \sim f(A^{-1}y)\left|A^{-1}\right|.
+    \]
+    \begin{itemize}
+        \item If $Q$ is orthonormal (the columns are orthogonal and unit-length), $Q^{-1} = Q^T$, then 
+        \[
+        y = f(Q^T y)
+        \]
+    \end{itemize}
+\end{pbox}
+\begin{bbox}{Lemma: orthonormal transformation of Gaussian vector}
+    If $X = (X_1,\dots, X_n)^T$ mutually independent, $X_i \sim N(a_i, \sigma^2)$. $Y = AX$, where $A$ is orthonormal. Let $a=(a_1,\dots, a_n)^T$, $x=(x_1,\dots,x_n)^T$. Then $y_1,\dots, y_n$ are mutually independent, and 
+    \[
+    \mathbb E y = A\left(\begin{bmatrix}
+        a_1\\
+        \vdots \\
+        a_n
+    \end{bmatrix}\right) = Aa
+    \]
+    \begin{proof}
+        The proof is quick. Just use the probability density function.
+        \[
+        X \sim (2\pi)^{-\frac{n}{2}} \sigma^{-n} \exp\{-\frac{1}{2\sigma^2}(x-a)^T(x-a)\}
+        \]
+        \[
+        Y=AX \sim (2\pi)^{-\frac{n}{2}}\sigma^{-n}\exp\{-\frac{1}{2\sigma^2}(A^{-1}y-a)^T(A^{-1}y-a)\}
+        \]
+        \begin{align*}
+            (A^{-1}y-a)^T(A^{-1}y-a) &= (y^T A - a^T)(A^{-1}y-a)\\
+            &= y^TAA^{-1}y - ay^T A - a^TA^{-1}y + a^Ta\\
+            &=\|y\|^2 -2y^TAa +\|a\|^2\\
+            &= (y-Aa)^T (y-Aa)
+        \end{align*}
+
+        Then, we can see that the pdf has the desired form.
+    \end{proof}
+\end{bbox}
+\section{Distribution of Sample Variance}
+\end{document}

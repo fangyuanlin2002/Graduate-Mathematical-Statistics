@@ -1,0 +1,62 @@
+\documentclass[../main]{subfiles}
+\begin{document}
+
+\section{Exponential Family}
+
+\begin{gbox}{k-dimensional Exponential Family}
+    $\{P_\theta: \theta \in \Theta\}$ is said to form a $k$-dimensional exponential family if $P_\theta(x) = \exp(\sum_{i=1}^k \eta_i(\theta)T_i(x) - B(\theta))h(x)$
+    for all $x\in \mathcal X$, for all $\theta \in \Theta$.
+    \begin{itemize}
+        \item $\eta_i:\Theta \to \mathbb R$. $B:\Theta\to \mathbb R$. $h: \mathcal X\to \mathbb R^+$.
+        \item Note that $\{x: p_\theta (x) > 0\} = \{x: h(x) > 0\}$.
+    \end{itemize}
+\end{gbox}
+\begin{pbox}{Non-Example}
+    \begin{itemize}
+        \item $X\sim \text{Unif}(0,\theta)$, $\theta > 0$ is not an exponential family.
+        \item $X\sim \text{Cauchy}(\theta)$ is not an exponential family.
+    \end{itemize}
+\end{pbox}
+
+\begin{pbox}{Normal Example}
+    $X_1, X_2 \sim N(\mu, \sigma^2)$, $\theta = (\mu,\sigma^2)$, $\Theta = \mathbb R \times (0,\infty)$.
+    \[
+    p_\theta(x_1,\dots, x_n) = \left(\frac{1}{\sigma \sqrt{2\pi}}\right)^n e^{-\frac{\sum x_i^2}{2\sigma^2}+\frac{\mu}{\sigma^2}\sum_{i=1}^n x_i - \frac{n}{2\sigma^2}\mu^2}
+    \]
+    Here
+    \[
+    \eta_1(\theta) = \frac{1}{2\sigma^2}, \quad \eta_2(\theta) = \frac{\mu}{\sigma^2}
+    \]
+    \[
+    T_1(x) = \sum_{i=1}^n x_i^2, \quad T_2(x) = \sum_{i=1}^n x_i
+    \]
+\end{pbox}
+
+For exponential family, we always have minimally sufficient statistic. 
+
+\begin{bbox}{Theorem: }
+    Let$\{p_\theta: \theta\in \Theta\}$ be an exponential family with pdf 
+    \[
+    p_\theta(x) = \exp(\sum_{i-1}^k \eta_i(\theta) T_i(x) - B(\theta)) h(x)
+    \]
+    Let 
+    \[
+    \Gamma = \{(\eta_1(\theta),\eta_2(\theta),\dots, \eta_k(\theta), \theta \in \Theta\} \subset \mathbb R^k
+    \]
+
+    \begin{enumerate}[label = \alph*]
+        \item Suppose there exists $\{v_o, v_1,\dots, v_k\}$ k+1 vectors in $\Gamma$ such that $v_1-v_0,\dots,v_k-v_0$ are linearly independent. 
+
+        Then $T(X) = (T_1(X),\dots, T_k(X))$ is minimally sufficient.
+
+        \item The assumption of (a) holds if $\text{interior}(\Gamma) \neq \emptyset$ (there exists at least one interior point.    
+    \end{enumerate}
+\end{bbox}
+\begin{proof}
+    
+\end{proof}
+\begin{pbox}{Normal Example}
+    Let $X_i$ be iid $N(\mu,\sigma^2)$ with both parameters unknown. Then $T(X) = $
+\end{pbox}
+
+\end{document}

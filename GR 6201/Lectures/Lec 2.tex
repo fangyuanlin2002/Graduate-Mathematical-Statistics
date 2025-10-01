@@ -1,0 +1,126 @@
+\documentclass[../main]{subfiles}
+\begin{document}
+
+\section{Neyman-Fisher Factorization Criterion}
+
+
+\begin{bbox}{Neyman-Fisher Factorization Criterion}
+    Suppose $\{P_\theta, \theta \in \Theta\}$ os a collection of probability meaasures with pdf $p_\theta$ with respect to a $\sigma$-finite measure $\mu$. Then $T:\mathcal 
+    X \to \mathbb R^d$ is sufficient if and only if 
+    \[
+    P_\theta = g_\theta(T(X))h(X)
+    \]
+    for some functions $g_\theta, h$.
+\end{bbox}
+\begin{pbox}{Binomial Example}
+    In the binomial example, $P_\theta (X_1,\dots, X_n) = \theta^{\sum X_i} (1-\theta)^{n-\sum X_i}$
+    Here $g_\theta(t) = \theta^t (1-\theta)^{n-t}$.
+    \newline
+    $h(x) = \mathbf{1}_{\vec x \in \{0,1\}^n}$.
+\end{pbox}
+\begin{proof}
+    Now we prove the factorization theorem. Let's first check sufficiency. Suppose $P(X|\theta) = g_\theta(T(X))h(X)$.
+    \begin{align*}
+        P(X=x | T=t) &= \frac{P(X=x, T=t)}{P(T=t)}\\
+        P(X=x, T=t) &= \mathbf{1}_{T(X)=t} P(X=x)\\
+        &= \mathbf{1}_{T(X)=t} g_\theta(t) h(X).
+    \end{align*}
+    \begin{align*}
+        P(T=t) &= \sum_{x': T(x')=t} p(x'|\theta)\\
+        &= \sum_{x': T(x')=t} g_\theta(t) h(x')\\
+        &= g_\theta(t) \sum_{x': T(x')=t}  h(x')
+    \end{align*}
+    Then
+    \begin{align*}
+        P(X=x|T=t) &= \frac{\mathbf{1}_{T(X)=t} g_\theta(t) h(x)}{g_\theta(t) \sum_{x': T(x')=t}  h(x')}\\
+        &= \frac{\mathbf{1}_{T(X)=t} h(x)}{\sum_{x': T(x')=t}  h(x')}
+    \end{align*}
+    which is independent of $\theta$.
+    \newline
+    Let's now prove the other direction. Suppose $T(X)$ is sufficient. Consider the decomposition of the marginal:
+    \begin{align*}
+        P_\theta (X=x) &= P_\theta(X=x, \ \ T(X) = T(x)) \\
+        P_\theta(X=x|T(X)=T(x)) &= \frac{P_{\theta}(X=x, T(X)=T(x))}{P(T(X)=T(x))}  \\
+        \implies P_\theta(X=x) &= P_\theta(X=x|T(X)=T(x)) P(T(X)=T(x))\\
+        &= g_\theta(T(x)) \, h(x)
+    \end{align*}
+\end{proof}
+
+\section{Minimal Sufficient}
+
+\begin{gbox}{Minimal Sufficiency}
+    Let $X\sim P_\theta$ for some $\theta \in \Theta$. $S:\mathcal X \to \mathbb R^k$. Suppose $S$ is sufficient, we say $S$ is minimal sufficient if for any other sufficient statistic $T(X)$, there exists a (measurable) function $h$ such that $S(X) = h(T(X))$ with probability $1$ under $P_\theta$, for all $\theta \in \Theta$.
+    \begin{itemize}
+        \item Note that taking function always loses information.
+        \item Minimal sufficient statistic is not necessarily unique.
+    \end{itemize}
+\end{gbox}
+
+\begin{remark}
+    One-to-one function of (minimal) sufficient statistics are (minimal) sufficient.
+ \end{remark}
+
+\begin{bbox}{Proposition: Likelihood Ratios are minimally sufficient}
+    Let $\Theta = \{\theta_0,\theta_1,\dots,\theta_k\}$ be a finite set. Let the pdfs $\{p_{\theta_{i}}\}$ have common support. Then 
+    \[
+    T(X) = \left(\frac{p_{\theta_{1}}(X)}{p_{\theta_0}(X)}, \dots, \frac{p_{\theta_k}(X)}{p_{\theta_0}(X)}\right)
+    \]
+    is minimally sufficient.
+    \begin{remark}
+        It does not matter which $\theta_i$ is $\theta_0$.
+    \end{remark}
+\end{bbox}
+\begin{proof}
+    First we show sufficiency. Let $h(x) = p_{\theta_0}(x)$. Then 
+    \begin{align*}
+        p_{\theta_i}(x) &= \frac{p_{\theta_i}(x)}{p_{\theta_0}(x)} \cdot p_{\theta_0}(x)\\
+        &:= T(x) \cdot h(x)
+    \end{align*}
+    Let $g_\theta(t_1,\dots, t_k) = \begin{cases}
+        t_i \quad \text{if $\theta = \theta_i$}\\
+        1 \quad \text{if $\theta = \theta_0$}.
+    \end{cases}$
+    Then $p_{\theta_i}(x) = g_{\theta_i}(T(x)) h(x)$, and $T$ is sufficient by NF-factorization theorem.
+    \newline
+    Now suppose that $U(X)$ is any sufficient statistic for $\theta$. Then 
+    \[
+    p_\theta(x) = f_\theta(U(x)) \cdot m(x)
+    \]
+    Now 
+    \[
+    T_i(x) = \frac{p_{\theta_i}(x)}{p_{\theta_0}(x)} = \frac{f_{\theta_i}(U(x)) \cdot m(x)}{f_{\theta_0}(U(x)) \cdot m(x)} = \frac{f_{\theta_i}(U(x))}{f_{\theta_0}(U(x))}
+    \]
+    Define
+    \[
+    G(u) := \left(\frac{f_{\theta_1}(U(x))}{f_{\theta_0}(U(x))}, \dots, \frac{f_{\theta_k}(U(x))}{f_{\theta_0}(U(x))}\right)
+    \]
+    Then $T(x) = G(U(x))$
+\end{proof}
+
+\begin{pbox}{Normal Example}
+    Let $X_i$ be iid $N(\theta, 1)$, $\theta\in \{0,1\}$. Then 
+    \[
+    T(\vec X) = \frac{e^{-\sum(X_i-1)^2/2}}{e^{-\sum X_i^2/2}}
+    \] is minimal sufficient.
+    Note that this is minimally sufficient iff $\bar X$ is minimally sufficient since the ratio is a 1-1 function of $\bar X$.
+\end{pbox}
+
+Likelihood ratio is good. It can do a lot of things.
+
+\begin{bbox}{Minimal sufficient on small space means minimal sufficient on big space}
+    Let $\{p_\theta, \theta\in\Theta\}$ have pdf $\{p_\theta(\cdot), \theta \in \Theta\}$ with common support. Assume the following: 
+    \begin{enumerate}
+        \item $T$ is sufficient for $\{p_\theta: \theta \in \Theta\}$
+        \item $T$ is minimally sufficient for $P_\theta: \theta \in \Theta_0 \subset \Theta$.
+    \end{enumerate}
+    Then $T(X)$ is minimally sufficient for $\{P_\theta: \theta \in \Theta\}$.
+\end{bbox}
+\begin{proof}
+    Let $U(X)$ be sufficient for $\{p_\theta:\theta\in\Theta\}$, then $U(X)$ is sufficient for $\{p_\theta: \theta \in \Theta_0\}$. Then there exists $h$ such that $T(x) = h(U(x))$ w.p. $1$ under $p_\theta$ for all $\theta \in \Theta_0$ by the minimal sufficiency on $\Theta_0$. Then 
+    \[
+    p_\theta(T=h(U)) = 1, \quad \forall \theta \in \Theta
+    \] since $p_\theta$ share common support. 
+
+    Therefore $T$ is minimal sufficient.
+\end{proof}
+\end{document}

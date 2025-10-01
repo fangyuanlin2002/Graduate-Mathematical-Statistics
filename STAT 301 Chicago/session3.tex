@@ -1,0 +1,282 @@
+\documentclass[../main]{subfiles}
+\begin{document}
+Recall that $T = T(X)$ is sufficient iff $X|T$ is independent of $\theta\in\Theta$. $S$ is minimally sufficient iff $S$ is sufficient and for every sufficient $T$, $S$ is a function $T$, i.e. we can compute $S$ from $T$.
+\begin{enumerate}
+    \item Sub-family method: 
+    \newline
+    Lemma: Suppose $\Theta_0 \subset \Theta_1$, $S$ is minimally sufficient on $\Theta_0$ and sufficient on $\Theta_1$, it is also minimal sufficient on $\Theta_1$.
+    \newline
+    Theorem: For $(P_\theta):\theta\in\{\theta_0,\theta_1,\dots,\theta_d\}$ with common support. 
+    \[
+    T(X) = \left(\frac{P_{\theta_1}}{P_{\theta_0}}(X),\dots,\frac{P_{\theta_d}}{P_{\theta_0}}(X)\right)
+    \] is minimally sufficient.
+\end{enumerate}
+
+A minimal exponential family is defined such that the dimension cannot be reduced. 
+\begin{gbox}{Minimal Exponential Family}
+    A minimal exponential family $\exp(\langle\eta, T(X)\rangle - A(\eta)) h(X)$.
+    \[
+    \eta \in H \subset \mathbb{R}^d
+    \]
+    is minimal if the natural parameters $\eta_j$ are not linearly dependent and the sufficient statistics $T_j(X)$ are not linearly dependent.
+    \begin{itemize}
+        \item Note that we used $\langle \eta, T(X)\rangle$ to represent $\sum_{j}\eta_j T_j(X)$.
+    \end{itemize}
+\end{gbox}
+\section{Minimal Exponential Family and Minimal Sufficient Statistic}
+\begin{bbox}{Theorem: Minimal exponential family and minimal sufficient statistic}
+    The minimal exponential family $\exp(\langle \eta, T(x)\rangle - A(\eta)) h(x)$.
+    \[
+    \eta \in H \subset \mathbb{R}^d,
+    \]
+    then 
+    \[
+    T(x) = (T_1(x),\dots, T_d(x))
+    \] 
+    is minimally sufficient.
+    \begin{proof}
+        \begin{enumerate}
+            \item Since the exponential family is minimal, we can find $\eta_0, \eta_1,\dots, \eta_d \in H$ such that 
+        \[
+        \begin{bmatrix}
+            (\eta_1 - \eta_0)^T\\
+            (\eta_2 - \eta_0)^T\\
+            \vdots\\
+            (\eta_d-\eta_0)^T
+        \end{bmatrix} \in \mathbb{R}^{d\times d}
+        \] has full rank. (Note that this is a consequence of minimal exponential family.)
+        \begin{pbox}{Illustration with d equal to 2}
+        Consider two situations
+            \begin{enumerate}
+                \item Full rank exponential family: 
+                \begin{gbox}{Full rank exponential family}
+                    An exponential family is of full rank if the following equivalent conditions are true: 
+                    \begin{enumerate}
+                        \item The statistics $T_i$ are linearly independent as functions.
+                        \item The parameter space $H$ is an open set.
+                    \end{enumerate}
+                \end{gbox}
+                In this case, you can find a rectangle inside $H$ and let $\eta_i$ be the vertices. Then their differences are linearly independent.
+                \item Curved exponential family: in this case, the parameters $\eta_i$ are related in a non-linear way. Because of the curvature of the parameter space, we can find $\eta_0, \eta_1,\eta_2$ such that $\eta_2 - \eta_1$ and $\eta_1-\eta_0$ are linearly independent, i.e. the two by two matrix has full rank.
+            \end{enumerate}
+            \item If you have a non-minimal exponential family: This means that $H$ is a \textit{linear} subspace of $\mathbb{R}^d$ because the $\eta_i$ are related in a linear way. Their differences are always parallel.
+        \end{pbox}
+
+        \item Now consider the subfamily $\{\eta_0,\eta_1,\dots, \eta_d\} \subset H$ and the minimal sufficient statistic $\frac{P(X|\eta_j)}{P(X|\eta_0)}, j = 1,\dots, d$.
+        \begin{align*}
+            \frac{P(X|\eta_j)}{P(X|\eta_0)} &= \frac{\exp(\langle \eta_j, T(x)\rangle - A(\eta_j))}{\exp(\langle\eta_0,T(x)\rangle - A(\eta_0))}\\
+            &= \exp(\langle \eta_j -\eta_0, T(x) \rangle - A(\eta_j) + A(\eta_0))
+        \end{align*}
+        This is equivalent to $\langle \eta_j - \eta_0, T(x), \quad j = 1,\dots, d$. We can turn them into a column vector: 
+        \[
+        \begin{bmatrix}
+            ( \eta_1 - \eta_0, T(x))^T\\
+            \vdots\\
+            (\eta_d - \eta_0, T(x))^T
+        \end{bmatrix} = \begin{bmatrix}
+            \langle \eta_1 - \eta_0 \rangle\\
+            \vdots\\
+            \langle \eta_d - \eta_0 \rangle
+        \end{bmatrix} T(x)
+        \]
+        which, since the matrix is of full rank, is equivalent to 
+        \[
+        T(x) = \begin{bmatrix}
+            T_1(x)\\
+            \vdots\\
+            T_d(x)
+        \end{bmatrix},
+        \] which is minimally sufficient on the subspace $\{\eta_0,\dots, \eta_d\}$ and therefore on $H$.
+        
+        \end{enumerate}
+    \end{proof}
+\end{bbox}
+With the above theorem, we can derive minimally sufficient statistic for Bernoulli, Poisson, Gaussian, etc.
+
+\section{Completeness}
+
+The idea of the completeness method is to remove all ancillary information.
+
+\begin{pbox}{Example}
+    Suppose we have $X_1,X_2\sim N(\theta,1)$. 
+    \[
+    T = (X_1,X_2)
+    \] is sufficient but not minimal. $T$ is a \textit{trivial} sufficient statistic. We can use the previous theorem to show that a minimally sufficient statistic is the sum of the data, but $T$ is not a function of the sum.\\
+    Now note that $T$ is equivalent to $(X_1 - X_2, X_1 + X_2)$. The distribution of $X_1 - X_2$ is $N(0,2)$, which does not dependent on $\theta$, so it's useless when estimating $\theta$. Therefore it's said to be \textbf{ancillary}.
+\end{pbox}
+\begin{gbox}{Ancillary Statistic}
+    $A = A(X)$ is \textit{ancillary} iff its distribution does not dependent on $\theta \in \Theta$. 
+    \newline
+    It is said to be \textit{first-order ancillary} iff its expectation $\mathbb{E}_\theta A(X)$ does not dependent on $\theta \in \Theta$. (This is a weaker version).
+\end{gbox}
+\begin{gbox}{Complete Statistic}
+    $T= T(X)$ is complete iff 
+    \[
+    \mathbb{E}_\theta f(T(X)) =0
+    \]
+    implies that for any function $f$
+    \[
+    f(T(X)) = 0 \quad a.s. \quad \forall \theta \in \Theta,
+    \]
+    i.e. $P_\theta(f(T(X))=0)=1$, i.e. the zero function is the only possible $f$.
+    \begin{itemize}
+        \item This means that there is no non-constant function of $T$ is first-order ancillary.
+    \end{itemize}
+\end{gbox}
+
+\begin{bbox}{Theorem: Bahadur}
+    If $T$ is sufficient and complete, then $T$ is minimally sufficient.
+
+    \begin{proof}
+        Assume a minimal sufficient statistic $U=U(X)$ exists. Then by definition of minimal sufficiency, $U$ is a function of $T$, $U=h(T)$. It suffices to show that $T$ is also a function of $U$. 
+        \newline
+        Let's now construct such function $h$. 
+        \begin{enumerate}
+            \item Define \[
+            g(u) = \mathbb{E}_\theta (T|U=u),
+            \] which is a function independent of $\theta$ since it is a function of a sufficient statistic $U$.
+            \item Then, 
+            \begin{align*}
+            \bE_\theta g(h(T))&=\mathbb{E}_\theta g(U) = \mathbb{E}_\theta (\mathbb{E}_\theta(T|U)) = \bE_\theta(T)\\
+            &\implies \bE_\theta (g(h(T)) - T)=0 \quad \forall \theta \in \Theta
+            \end{align*}
+            \item By completeness of $T$, 
+            \[
+            g(h(T))=T \quad a.s. \implies g(U) = T \quad a.s.
+            \]
+        \end{enumerate}
+    \end{proof}
+\end{bbox}
+
+\begin{pbox}{Bernoulli Example}
+    $X_1, \dots, X_n \overset{iid}{\sim} Bern(\theta)$
+    \[
+    T = \sum_{i=1}^n X_i \sim Binomial(n,\theta)
+    \]
+    Suppose $\bE_\theta f(T(X))=0$, then 
+    \begin{align*}
+        &\sum_{i=1}^n f(i)\binom{n}{i}\theta^i (1-\theta)^{n-i}\\
+        &= \sum_{i=1}^n f(i)\binom{n}{i}(\frac{\theta}{1-\theta})^i(1-\theta)^n = 0\quad \forall \theta\in(0,1)\\
+        &\implies \sum_{i=1}^n f(i)\binom{n}{i} (\frac{\theta}{1-\theta})^i = 0
+    \end{align*}
+    Set \[
+    \beta = \frac{\theta}{1-\theta}
+    \]
+    \[
+    \sum_{i=1}^n f(i) \binom{n}{i} \beta^i = 0 \quad \forall \beta > 0
+    \]
+    This is a polynomial of degree $n$. It has at most $n$ roots. But the above equation says the equation has an infinitely amount of solutions. This means that the coefficients of the polynomial must ALL be zero! This shows that $T$ is complete.
+\end{pbox}
+
+\begin{pbox}{Uniform Distribution Example}
+    Consider $X_1,\dots, X_n \overset{iid}{\sim} Unif(0,\theta)$. This is NOT an exponential family since each distribution has different support. Let 
+    \[
+    T = \max_i X_i
+    \]
+    Let's find the distribution:
+    \begin{align*}
+        P(T\leq t) &= \prod_{I=1}^n P(X_i\leq t) = \left(\frac{t}{\theta}\right)^n, \quad t\in (0,\theta)\\
+        p(t|\theta) &= \frac{\dd}{\dd t} P(T\leq t) = -\theta^n \cdot n \cdot t^{n-1}, \quad t\in(0,\theta)
+    \end{align*}
+    Suppose 
+    \[
+    \mathbb{E}_\theta f(T(x)) = 0, \forall \theta >0
+    \]
+    Then 
+    \begin{align*}
+        &\int_{0}^\theta f(t) \theta^{-n} \cdot n \cdot t^{n-1}\dd t =0\\
+        &\implies \int_{0}^{\theta} t^{n-1}f(t)\dd t = 0, \quad \forall \theta > 0 \quad (\text{want to show})
+    \end{align*}
+    To show that $T$ is complete, we want to show that the function $f$ is the zero function. We need a trick from \textit{real analysis}. The trick is
+    \newline
+    \centering{\textbf{Positive Part and Negative Part}}!
+    \newline
+    \[
+    f^{+} = \max(f,0), \quad f^{-} = \max(-f, 0)
+    \]
+    Then $f$ can always be decomposed into difference of positive and negative parts:
+    \[
+    f = f^{+} - f^{-}
+    \]
+    Then we have that 
+    \begin{align*}
+        &\int_{0}^\theta t^{n-1}f^{+}(t)\dd t = \int_0^\theta t^{n-1}f^-(t)\dd t \quad \forall \theta > 0.\\
+        &\implies \int_{\theta_1}^{\theta_2} t^{n-1}f^{+}(t)\dd t = \int_{\theta_1}^{\theta_2} t^{n-1}f^-(t)\dd t \quad \forall 0<\theta_1 < \theta_2\\
+        &\implies  \int_{A} t^{n-1}f^{+}(t)\dd t = \int_{A} t^{n-1}f^-(t)\dd t \quad \forall \text{Borell set $A$}\\
+        &\implies t^{n-1}f^+(t) = t^{n-1}f^- (t) \quad \text{can also derive from line 2 if have not taken measure theory}\\
+        &\implies f(t) = 0 \quad a.s. \\
+        &\implies \text{$T$ is complete.}
+    \end{align*}
+    Intuitively, the above measure theoretic argument is true because both $t^{n-1}$ and $f^+$$t^{n-1}f^-$ are positive, so the integrals cannot be equal by coincidental cancellations.
+\end{pbox}
+
+\begin{pbox}{Normal Distribution Example}
+    Let $X_1,\dots X_m \overset{iid}{\sim}N(\theta,1)$. 
+    \[
+    T = \frac{1}{\sqrt{n}} \sum_i X_i \sim N(\theta, 1)
+    \]
+    Suppose that \[
+    \mathbb{E}_\theta f(T(x)) = 0 \quad \forall \theta \in \bR.
+    \]
+    which implies that 
+    \begin{align*}
+        &\int f(x) \frac{1}{\sqrt{2\pi}}e^{-\frac{1}{2}(x-\theta)^2}\dd x = 0\\
+        &\implies \int f(x) e^{-\frac{1}{2}x^2 + x\theta} \dd x = 0 \quad \forall \theta \in \bR\\
+        &\implies \int f^+(x) e^{-\frac{1}{2}x^2 + x\theta} \dd x =  \int f^-(x) e^{-\frac{1}{2}x^2 + x\theta} \dd x\quad \forall \theta \in \bR
+    \end{align*}
+    Take $\theta = 0$, we get that 
+    \[
+    \int f^+(x) e^{-\frac{1}{2}x^2} \dd x =  \int f^-(x) e^{-\frac{1}{2}x^2} \dd x
+    \]
+    which implies that 
+    \[
+    \frac{\int f^+(x) e^{-\frac{1}{2}x^2}e^{\theta x}\dd x}{\int f^{+}(x) e^{-\frac{1}{2}x^2}\dd x} = \frac{\int f^-(x) e^{-\frac{1}{2}x^2}e^{\theta x}\dd x}{\int f^{-}(x) e^{-\frac{1}{2}x^2}\dd x}
+    \]
+    Note very importantly that these are \textbf{moment generating functions}! Same MGF implies same density, so 
+    \[
+    f^+ = f^- \quad a.e.  \implies f = 0 \quad a.e.
+    \]
+\end{pbox}
+\begin{pbox}{Full Rank Exponential Family}
+    \[
+    e^{\sum_{j=1}^d \eta_j T_j(x) - A(\eta)}h(x), \quad \eta \in H
+    \]
+    Then \[
+    T = (T_1(x), \dots, T_d(x))
+    \] is complete.
+    \begin{itemize}
+        \item The proof is similar to that of the normal distribution. You apply the moment generating function argument.
+    \end{itemize}
+\end{pbox}
+Completeness means that we have moved all the first order ancillary information.
+\begin{bbox}{Basu's Theorem}
+    Suppose $T$ is complete and sufficient and $A$ is ancillary, then $T$ and $A$ are independent.
+    \begin{proof}
+        We want to show that \[
+        P_\theta (A\in B | T = t) = P_\theta (A\in B) \quad \forall t
+        \]
+        Let \[
+        C = P_\theta (A\in B), 
+        \] which does not dependent on $\theta$ because $A$ is ancillary. 
+        \newline
+        Let \[
+        g(t) = P_\theta (A\in B|T=t),
+        \] which does not dependent on $\theta$ either, since $T$ is sufficient.\\
+        Now 
+        \begin{align*}
+            \bE_\theta(g(T) - c)&= \bE_\theta[P_\theta(A\in B) - P_\theta(A\in B)]\\
+            &= P_\theta (A\in B) - P_\theta(A\in B) = 0 \quad \forall \theta\in\Theta
+        \end{align*}
+        Then by completeness, $g(t) = c$ a.s..
+    \end{proof}
+\end{bbox}
+\begin{pbox}{Power of Basu's theorem}
+    Let $X_1,\dots, X_n \overset{i.i.d.}{\sim} N(\theta, 1)$. Then 
+    \[
+    \bar X \perp \sum_{i=1}^n (X_i - \bar X)^2
+    \]
+    \begin{proof}
+        The proof of this depends on linear algebra (from undergraduate mathematical statistics which I never took, anyways. I just read the proof and I think I understood it lol). However, we know that $\bar X$ is sufficient and complete. The sum of difference of squares follows a $\chi^2_{n-1}$ distribution which does not dependent on $\theta$. Therefore, Basu's theorem tells us that they are independent.
+    \end{proof}
+\end{pbox}
+\end{document}
